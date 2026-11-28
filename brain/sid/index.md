@@ -14,6 +14,9 @@ Sid's contributor notes use their own PARA folders to keep updates separate from
 ## Resources
 
 - [[brain/sid/resources/youtube-mcp-requirements]] — distilled product requirements used by Sid's implementation.
+- [[brain/sid/resources/youtube-mcp-uml]] — UML view of Sid's FR-1/FR-2 discovery modules and shared text scoring.
+- [[brain/sid/resources/youtube-mcp-data-flow]] — data flow for Sid's similar-video and similar-channel tools.
+- [[brain/sid/resources/youtube-mcp-use-cases]] — use cases for Sid's FR-1 and FR-2 work.
 - [[brain/sid/resources/second-brain-conventions]] — Sid's PARA and contribution conventions.
 - [[brain/sid/resources/research-01-youtube-quota]] — quota buckets and preflight.
 - [[brain/sid/resources/research-02-search-list]] — bounded candidate search.

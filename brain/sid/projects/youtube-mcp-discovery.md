@@ -1,6 +1,6 @@
 # YouTube MCP — Similar Video and Channel Discovery
 
-- **Status:** Active on branch `siddharth`; FR-1 and FR-2 are present alongside shared FR-4/FR-5 code. Local automated tests and Ruff passed on 2026-11-27. This work remains uncommitted and needs PR review.
+- **Status:** FR-1/FR-2 are merged on `main` ([PR #6](https://github.com/Tharunqi/Yt_MCP/pull/6), [PR #7](https://github.com/Tharunqi/Yt_MCP/pull/7)). The checkout is at `b4912ce`; a shared text-similarity refactor is currently uncommitted. The refactor passed the automated suite and Ruff on 2026-11-28.
 - **Contributor:** [[brain/sid/Sid]]
 - **Requirements:** [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#FR-2|FR-2]]
 - **Issue:** TBD
@@ -13,6 +13,26 @@ The provider in `src/youtube_mcp/providers/youtube.py` retains Tharun's `YouTube
 FR-1 is implemented in `src/youtube_mcp/discovery/similar_videos.py` and registered alongside the existing tools in `src/youtube_mcp/server.py`. It validates a video URL or ID, resolves the seed, builds up to three metadata-derived search queries, gathers a bounded candidate pool, removes the seed and duplicate IDs, and returns ranked results with short reasons. Ranking uses Jaccard overlap for title (45%), tags (30%), description (20%), and an exact category match (5%). Missing signals contribute zero; video ID breaks score ties deterministically.
 
 Quota preflight and accounting use `src/youtube_mcp/quota/`. The SQLAlchemy ledger reserves the standard and Search Queries buckets atomically, tracks attempted calls, and settles reservations after success or failure. The quota day follows Pacific Time. PostgreSQL is the production locking target; ledger unit tests use SQLite. Tables are created from SQLAlchemy metadata because migrations are deferred.
+
+### Shared text-similarity refactor
+
+FR-1 and FR-2 now use shared normalization and scoring primitives in
+`src/youtube_mcp/common/text_similarity.py`: token sequences and sets, ordered
+unique tokens, ordered overlap explanations, and Jaccard similarity. Each
+feature retains its own stop-word list, query construction, and field weights.
+The first full test run exposed an incorrect `AbstractSet` import during test
+collection; it was corrected to import the type from `typing`. The subsequent
+suite passed with 82 tests and 5 opt-in live tests skipped. Ruff and
+`git diff --check` passed. No tests were added or live API calls made for this
+refactor.
+
+### Architecture diagrams
+
+Sid's reference views are [[brain/sid/resources/youtube-mcp-uml]],
+[[brain/sid/resources/youtube-mcp-data-flow]], and
+[[brain/sid/resources/youtube-mcp-use-cases]]. They cover Sid's FR-1 and FR-2
+discovery work and its shared text-scoring refactor only; other contributors'
+features and project-wide workflows are outside their scope.
 
 Provider and MCP live checks are opt-in through `RUN_YOUTUBE_LIVE_TESTS=1` and require `YOUTUBE_API_KEY`. On 2026-11-27, the automated suite reported 68 passed and 5 skipped; Ruff and repository documentation validation passed. After refining FR-2 queries, the live MCP test for `8vRhCUPB6Jk` returned ten similar videos and nine similar channels for TheCubicle. Package build and Docker MCP smoke remain unverified. See [[brain/sid/log]] and [[docs/testing/test-plan]].
 
@@ -45,7 +65,8 @@ isolate the effect of `safeSearch`.
 - **Worked:** Automated suite (68 passed, 5 live skipped), Ruff, and documentation validation pass on this branch. Ten official-source research notes and shared engineering docs are linked from [[brain/sid/index]].
 - **Worked:** FR-2 now has a bounded channel profile/search/rank MCP flow, quota estimation, unit/provider/integration coverage, and ADR-0005.
 - **Not verified yet:** Live API calls work and FR-2 now returns channel candidates; lower-scoring matches and FR-1 sponsor-description noise still need quality review. Package build, Docker/MCP smoke, PostgreSQL concurrency, and policy review remain open.
-- **FR-2 review:** The prior GTA-focused output showed that one-off topics can dominate channel matches. The revised scoring emphasizes channel description and recurring upload terms; the direct-channel live check is pending.
+- **FR-2 review:** The prior GTA-focused output showed that one-off topics can dominate channel matches. The revised scoring emphasizes channel description and recurring upload terms; the direct-channel live check passed with `safeSearch=none`, though it still returned a kids' gaming channel.
+- **Text-similarity refactor:** Worked: common tokenization, ordered overlap, and Jaccard logic now live in one small module while feature-specific terms and weights remain local. Did not work initially: the first test run could not collect modules because `AbstractSet` was imported from `collections.abc`. Change: import it from `typing`; rerunning produced 82 passed and 5 opt-in live tests skipped.
 - **Next change:** Review discovery quality against representative channel URLs, then run Docker/PostgreSQL verification and submit the branch through a PR.
 
 See [[brain/sid/resources/youtube-mcp-requirements]] for distilled requirements and [[brain/sid/log]] for historical work records.
