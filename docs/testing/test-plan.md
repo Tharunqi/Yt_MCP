@@ -59,6 +59,34 @@ See [local-check](../../skills/local-check/SKILL.md),
 - The follow-up main sync merged FR-7 and the FR-3 branch; GitHub CI passed on
   merged branch `ba3e2bb`. The PR has no remaining merge conflicts.
 
+## FR-3 ranking and filtering review — 2026-11-29
+
+- Added regression coverage proving duplicate candidate IDs resolve to the
+  strongest metadata representation independently of provider result order.
+- Added sparse-metadata and empty-candidate tests. Existing cases cover signal
+  ranking, exclusions, stable ties, creator diversity, and result explanations.
+- Local Python and pytest are unavailable in this Windows environment; the
+  Python launcher reports no installed Python versions. `git diff --check`
+  passed. CI must run the updated tests after this commit is pushed.
+
+## Session 5 review — 2026-11-29
+
+- Fetched and merged the current `origin/main` (`be6488b`) into the feature
+  branch. GitHub confirms PR #11 was merged on 2026-11-29 and its two checks
+  passed.
+- Reviewed FR-3 against FR-3.1–FR-3.7: read-only account inputs, explicitly
+  selected playlists, bounded candidates, request-time profile, liked/saved
+  exclusions, multi-signal rank/diversity, and explanations are present.
+- Reviewed FR-6 against FR-6.1–FR-6.3: available video metadata is returned,
+  the result is labeled metadata-based, and it explicitly disclaims spoken-
+  content summarization.
+- The feature diff contains source, tests, project documentation, and Viraj's
+  own Brain notes; it does not include credentials, OAuth files, `.env`, or
+  real account data. `git diff --check` passed.
+- This host has no installed Python, Ruff, Docker, or Gitleaks command, so local
+  test/build/lint/secret-scan execution is unavailable. [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12)
+  now reports two successful GitHub checks.
+
 ## Final Tharun FR checks — 2026-11-28
 
 - Full automated suite: 105 passed, 5 opt-in live checks skipped.

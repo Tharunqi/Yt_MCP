@@ -72,3 +72,41 @@
 - **Could not verify:** Live YouTube calls remain opt-in; the PR still needs maintainer review and merge.
 - **Next:** Have the maintainer review PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11); address review feedback before it is merged.
 - Related notes: [[brain/viraj/projects/fr3-fr6-prep]], [[docs/requirements/srs#FR-3]], [[docs/testing/test-plan]], [[docs/traceability]].
+
+## 2026-11-29 - FR-3 Session 4 ranking and filtering
+
+- Reviewed the existing FR-3 ranker against FR-3.4–FR-3.7. Fixed duplicate-ID
+  handling so the best-scoring metadata representation wins regardless of
+  which provider source returns it first; added sparse-metadata and empty-pool
+  regression tests.
+- Documented the 45/25/20/10 base-score weights and separate channel diversity
+  adjustment in the architecture note as initial heuristics for team review.
+- **Worked:** Search and subscription-upload duplicates now have a stable
+  resolution rule; missing optional metadata does not prevent a topic-matched
+  result from being returned.
+- **Could not verify locally:** `git diff --check` passed, but no Python
+  interpreter is installed for pytest or Ruff. GitHub CI must run after push.
+- **Next:** In Session 5, review the complete FR-3/FR-6 changes, sync with the
+  latest `origin/main`, run available checks, and push the Session 4 commit on
+  the existing draft PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11).
+- Related notes: [[brain/viraj/projects/fr3-fr6-prep]],
+  [[docs/requirements/srs#FR-3]], [[docs/architecture/architecture]],
+  [[docs/testing/test-plan]], and [[docs/traceability]].
+
+## 2026-11-29 - Session 5 integration review
+
+- Fetched and merged latest `origin/main` at `be6488b`. Verified on GitHub that
+  PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11) was merged with two
+  successful checks.
+- Reviewed the merged FR-3 and FR-6 implementation against SRS requirements
+  FR-3.1–FR-3.7 and FR-6.1–FR-6.3. Both requirement sets are represented by the
+  code and tests; Session 4's extra ranker regressions remain unmerged.
+- `git diff --check` passed. No secrets, OAuth files, `.env`, or real account
+  data appear in the follow-up change. Local pytest, Ruff, build, and secret
+  scanning cannot run because the required tools are not installed.
+- Opened [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12) against `main`.
+  GitHub reports both checks passed and no merge conflicts. Teammate review is
+  pending; local test/build/lint/secret checks could not run without tooling.
+- Related notes: [[brain/viraj/projects/fr3-fr6-prep]],
+  [[docs/requirements/srs#FR-3]], [[docs/requirements/srs#FR-6]],
+  [[docs/testing/test-plan]], [[docs/traceability]].

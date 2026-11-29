@@ -37,9 +37,28 @@ operation that needs them.
 | Playlist planning/preview/write | `src/youtube_mcp/playlists/` | FR-5 present |
 | OAuth helpers | `src/youtube_mcp/auth/` | Used for private data and writes |
 | Quota reservations | `src/youtube_mcp/quota/` | SQLAlchemy ledger; preflight for FR-1/2/3/4/5/6/7; bounded reads; playlist writes cost 50 units each |
-| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 ranking and request-time MCP workflow implemented with unit/integration coverage; PR #11 review remains |
+| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 request-time workflow merged in PR #11; follow-up deterministic duplicate handling and sparse/empty candidate tests are in the current review branch |
 | Metadata summary | `src/youtube_mcp/summarization/` | FR-6 metadata-only MCP tool implemented |
 | Playlist analysis | `src/youtube_mcp/analytics/playlist_analysis.py` | FR-7 present; bounded and request-scoped |
+
+## FR-3 recommendation ranking
+
+`recommend_videos` builds an in-memory profile from the request topic and the
+authorized likes, subscriptions, and explicitly selected playlists. It searches
+up to 25 topic candidates and may add up to five recent uploads from each of up
+to five subscribed channels. Liked and selected-playlist video IDs are removed
+from results. Duplicate IDs keep the representation with the highest score;
+ties prefer more complete metadata and then a stable lexical order, so source
+ordering does not change the result.
+
+The base score is topic-token overlap (45%), creator affinity (25%), freshness
+within 180 days (20%), and overlap with liked/saved metadata (10%). Missing
+signals contribute zero. Selection then applies a diversity adjustment of 0.08
+per already selected video from that channel (capped at 0.24) and returns at
+most two results per channel. These weights and caps are explicit initial
+heuristics for team review, not trained or globally optimal recommendation
+weights. Each returned result includes its score, YouTube link, and reasons.
+The profile is request-scoped and is not persisted.
 
 ## Video-to-playlist sequence
 

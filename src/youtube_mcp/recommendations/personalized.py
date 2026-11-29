@@ -109,15 +109,43 @@ def rank_personalized_recommendations(
         raise ValueError("max_per_channel must be a positive integer")
 
     reference_date = as_of or datetime.now(timezone.utc).date()
-    scored: list[tuple[float, str, VideoMetadata, tuple[str, ...]]] = []
-    seen_ids = set(profile.excluded_video_ids)
+    # A video can arrive from both topic search and subscription uploads. Pick
+    # its strongest metadata representation deterministically, regardless of
+    # which source returned it first.
+    candidates_by_id: dict[
+        str, tuple[float, int, tuple[str, ...], VideoMetadata, tuple[str, ...]]
+    ] = {}
     for video in candidates:
-        if not video.video_id or video.video_id in seen_ids:
+        if not video.video_id or video.video_id in profile.excluded_video_ids:
             continue
-        seen_ids.add(video.video_id)
         base_score, reasons = _score(video, profile, reference_date)
-        if base_score > 0:
-            scored.append((base_score, video.video_id, video, reasons))
+        if base_score <= 0:
+            continue
+        metadata = (
+            video.title,
+            video.description,
+            video.channel_id,
+            video.channel_title,
+            video.published_at or "",
+            "\0".join(video.tags),
+            video.category_id or "",
+            video.duration or "",
+            video.default_language or "",
+        )
+        completeness = sum(bool(value) for value in metadata)
+        current = candidates_by_id.get(video.video_id)
+        candidate = (base_score, completeness, metadata, video, reasons)
+        if current is None or (
+            -base_score,
+            -completeness,
+            metadata,
+        ) < (-current[0], -current[1], current[2]):
+            candidates_by_id[video.video_id] = candidate
+
+    scored = [
+        (score, video_id, video, reasons)
+        for video_id, (score, _, _, video, reasons) in candidates_by_id.items()
+    ]
 
     ranked: list[RankedRecommendation] = []
     channel_counts: dict[str, int] = {}

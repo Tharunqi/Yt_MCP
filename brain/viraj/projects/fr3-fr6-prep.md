@@ -59,3 +59,47 @@ PR: [#8](https://github.com/Tharunqi/Yt_MCP/pull/8). No GitHub issue ID has been
 - **Still to verify:** Orchestration/MCP coverage, quota bounds, authorization, empty data, exclusions, and account API failures need focused checks before FR-3 is complete.
 - **Next:** Add focused provider/service/MCP coverage, run the project's checks, and resolve any failures before opening a PR.
 - Related notes: [[docs/requirements/srs]], [[docs/api/mcp-tools]], [[docs/traceability]].
+
+## Session 4: ranking and filtering review
+
+- Reviewed FR-3.4–FR-3.7 and the existing candidate ranking, exclusion, diversity,
+  and explanation logic in `recommendations/personalized.py`.
+- Made duplicate video IDs resolve to the highest-scoring metadata record, with
+  metadata completeness and stable lexical ordering as deterministic tie-breaks.
+- Added regression cases for duplicate source order, sparse metadata, and empty
+  candidate results. Existing tests already cover ranking signals, liked/saved
+  exclusions, creator diversity, stable ties, and explanation links.
+- Documented the base score weights and the separate per-channel diversity
+  adjustment in [[docs/architecture/architecture]]. These are initial
+  heuristics for team review, not empirically tuned weights.
+- **Verification:** `git diff --check` passed. The Windows Python launcher has
+  no installed interpreter, so local pytest and Ruff could not run; CI must
+  verify the new tests after push.
+- **Stage review:** The FR-3 ranking path now handles overlapping search/upload
+  candidates deterministically, and empty or sparse public metadata remains
+  usable when it has a topic match. Team review should confirm the heuristic
+  weights. Next, complete the integration review and push the separate Session
+  4 commit as part of Session 5.
+- Related requirements and review: [[docs/requirements/srs#FR-3]],
+  [[docs/testing/test-plan]], [[docs/traceability]], and PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11).
+
+## Session 5: integration and PR follow-up
+
+- Fetched and merged the current `origin/main` at `be6488b`. GitHub shows that
+  PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11) was merged on
+  2026-11-29 with two checks passed.
+- Reviewed FR-3.1–FR-3.7 and FR-6.1–FR-6.3 against the SRS. The merged FR-3
+  workflow reads authorized inputs, uses bounded discovery and quota checks,
+  excludes liked/saved videos, and returns ranked results with explanations.
+  FR-6 returns available metadata with an explicit metadata-only notice.
+- Confirmed the feature changes contain no credentials, OAuth files, `.env`,
+  or real account data. `git diff --check` passed.
+- **Could not run locally:** Python, Ruff, Docker, and Gitleaks are unavailable
+  in this environment. The follow-up CI checks passed on GitHub.
+- **Review result:** The latest `main` includes PR #11, so the Session 4
+  deterministic duplicate-handling and sparse/empty-pool tests are in the
+  separate [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12) against `main`.
+  Both checks passed; teammate review is pending.
+- Related requirements and evidence: [[docs/requirements/srs#FR-3]],
+  [[docs/requirements/srs#FR-6]], [[docs/architecture/architecture]],
+  [[docs/testing/test-plan]], and [[docs/traceability]].
