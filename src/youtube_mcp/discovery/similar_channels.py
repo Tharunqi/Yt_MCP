@@ -1,10 +1,15 @@
 """Bounded channel discovery and application-side metadata ranking for FR-2."""
 
-import re
 from dataclasses import dataclass
 from typing import Protocol
 
 from youtube_mcp.common.identifiers import parse_channel_identifier
+from youtube_mcp.common.text_similarity import (
+    jaccard_similarity,
+    ordered_overlap,
+    token_sequence,
+    token_set,
+)
 from youtube_mcp.providers.youtube import ChannelMetadata, VideoMetadata
 from youtube_mcp.quota.preflight import (
     QuotaPreflight,
@@ -12,7 +17,6 @@ from youtube_mcp.quota.preflight import (
 )
 from youtube_mcp.quota.usage import QuotaUsage, quota_usage_context
 
-_TOKEN = re.compile(r"[^\W_][\w+#]*", flags=re.UNICODE)
 _STOP_WORDS = {
     "a", "about", "an", "and", "are", "as", "at", "be", "but", "by", "for",
     "from", "how", "in", "into", "is", "it", "of", "on", "or", "that", "the",
@@ -263,9 +267,9 @@ def rank_similar_channels(
             if not left:
                 continue
             overlap = left & right
-            score += weight * _jaccard(left, right)
+            score += weight * jaccard_similarity(left, right)
             if overlap:
-                ordered = _ordered_overlap(
+                ordered = ordered_overlap(
                     _profile_text(seed, field), _profile_text(candidate, field), overlap
                 )[:3]
                 reasons.append(f"{labels[field]}: {', '.join(ordered)}")
@@ -286,7 +290,10 @@ def rank_similar_channels(
 def _profile_signals(profile: ChannelProfile) -> dict[str, set[str]]:
     """Extract normalized comparison terms from one bounded channel profile."""
     upload_documents = [
-        _tokens(" ".join([video.title, video.description, *video.tags]))
+        token_set(
+            " ".join([video.title, video.description, *video.tags]),
+            stop_words=_STOP_WORDS,
+        )
         for video in profile.uploads
     ]
     upload_terms = set().union(*upload_documents) if upload_documents else set()
@@ -296,8 +303,8 @@ def _profile_signals(profile: ChannelProfile) -> dict[str, set[str]]:
         if sum(term in document for document in upload_documents) >= 2
     }
     return {
-        "title": _tokens(profile.channel.title),
-        "description": _tokens(profile.channel.description),
+        "title": token_set(profile.channel.title, stop_words=_STOP_WORDS),
+        "description": token_set(profile.channel.description, stop_words=_STOP_WORDS),
         "recurring_uploads": recurring_upload_terms,
         "uploads": upload_terms,
     }
@@ -339,17 +346,12 @@ def _recurring_upload_terms(
     )
 
 
-def _tokens(value: str) -> set[str]:
-    """Normalize text into unique terms and remove common stop words."""
-    return {token for token in _TOKEN.findall(value.casefold()) if token not in _STOP_WORDS}
-
-
 def _channel_brand_phrases(channel: ChannelMetadata) -> tuple[tuple[str, ...], ...]:
     """Extract the seed's name and handle as phrases for query filtering."""
     return tuple(
         tokens
         for value in (channel.title, channel.custom_url or "")
-        if (tokens := tuple(_TOKEN.findall(value.casefold())))
+        if (tokens := tuple(token_sequence(value)))
     )
 
 
@@ -359,7 +361,7 @@ def _channel_query_terms(
     brand_phrases: tuple[tuple[str, ...], ...] = (),
 ) -> list[str]:
     """Keep topical terms after removing boilerplate, the seed's brand, and IDs."""
-    tokens = _remove_brand_phrases(_TOKEN.findall(value.casefold()), brand_phrases)
+    tokens = _remove_brand_phrases(token_sequence(value), brand_phrases)
     return list(
         dict.fromkeys(
             token
@@ -391,24 +393,3 @@ def _remove_brand_phrases(
             result.append(tokens[index])
             index += 1
     return result
-
-
-def _ordered_tokens(value: str) -> list[str]:
-    """Return unique useful terms in source order for readable search queries."""
-    return list(
-        dict.fromkeys(
-            token for token in _TOKEN.findall(value.casefold()) if token not in _STOP_WORDS
-        )
-    )
-
-
-def _ordered_overlap(left: str, right: str, overlap: set[str]) -> list[str]:
-    """Order shared words by their first appearance across the two profiles."""
-    ordered = dict.fromkeys(_TOKEN.findall(left.casefold()) + _TOKEN.findall(right.casefold()))
-    return [term for term in ordered if term in overlap]
-
-
-def _jaccard(left: set[str], right: set[str]) -> float:
-    """Return intersection-over-union similarity for two normalized term sets."""
-    union = left | right
-    return len(left & right) / len(union) if union else 0.0

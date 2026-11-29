@@ -1,15 +1,19 @@
 """Pure metadata query and ranking logic for FR-1 similar-video discovery."""
 
-import re
 from dataclasses import dataclass
 from typing import Protocol
 
 from youtube_mcp.common.identifiers import parse_video_id
+from youtube_mcp.common.text_similarity import (
+    jaccard_similarity,
+    ordered_overlap,
+    ordered_tokens,
+    token_set,
+)
 from youtube_mcp.providers.youtube import VideoMetadata
 from youtube_mcp.quota.preflight import QuotaPreflight, estimate_similar_video_quota
 from youtube_mcp.quota.usage import QuotaUsage, quota_usage_context
 
-_TOKEN = re.compile(r"[^\W_][\w+#]*", flags=re.UNICODE)
 _STOP_WORDS = {
     "a",
     "about",
@@ -102,7 +106,7 @@ def build_search_queries(seed: VideoMetadata, *, max_queries: int = 3) -> list[s
     if tag_query:
         queries.append(tag_query[:200])
 
-    description_terms = _ordered_tokens(seed.description)
+    description_terms = ordered_tokens(seed.description, stop_words=_STOP_WORDS)
     if description_terms:
         queries.append(" ".join(description_terms[:6]))
 
@@ -234,9 +238,11 @@ def rank_similar_videos(
                 continue
             candidate_terms = candidate_signals[field]
             overlap = seed_terms & candidate_terms
-            weighted_score += _FIELD_WEIGHTS[field] * _jaccard(seed_terms, candidate_terms)
+            weighted_score += _FIELD_WEIGHTS[field] * jaccard_similarity(
+                seed_terms, candidate_terms
+            )
             if overlap:
-                examples = _ordered_overlap(
+                examples = ordered_overlap(
                     _field_text(seed, field), _field_text(candidate, field), overlap
                 )[:3]
                 label = "Shared tags" if field == "tags" else f"{field.title()} terms"
@@ -266,25 +272,11 @@ def rank_similar_videos(
 def _signals(video: VideoMetadata) -> dict[str, set[str]]:
     """Convert video fields into token sets plus an exact category signal."""
     return {
-        "title": _tokens(video.title),
-        "tags": _tokens(" ".join(video.tags)),
-        "description": _tokens(video.description),
+        "title": token_set(video.title, stop_words=_STOP_WORDS),
+        "tags": token_set(" ".join(video.tags), stop_words=_STOP_WORDS),
+        "description": token_set(video.description, stop_words=_STOP_WORDS),
         "category": {video.category_id} if video.category_id else set(),
     }
-
-
-def _tokens(value: str) -> set[str]:
-    """Normalize text into unique case-folded terms without common stop words."""
-    return {token for token in _TOKEN.findall(value.casefold()) if token not in _STOP_WORDS}
-
-
-def _ordered_tokens(value: str) -> list[str]:
-    """Extract unique normalized terms in source order for readable queries."""
-    return list(
-        dict.fromkeys(
-            token for token in _TOKEN.findall(value.casefold()) if token not in _STOP_WORDS
-        )
-    )
 
 
 def _field_text(video: VideoMetadata, field: str) -> str:
@@ -292,17 +284,3 @@ def _field_text(video: VideoMetadata, field: str) -> str:
     if field == "tags":
         return " ".join(video.tags)
     return getattr(video, field)
-
-
-def _ordered_overlap(seed_text: str, candidate_text: str, overlap: set[str]) -> list[str]:
-    """Keep shared terms in first-seen order for concise ranking explanations."""
-    order = dict.fromkeys(
-        _TOKEN.findall(seed_text.casefold()) + _TOKEN.findall(candidate_text.casefold())
-    )
-    return [term for term in order if term in overlap]
-
-
-def _jaccard(left: set[str], right: set[str]) -> float:
-    """Return the intersection-over-union similarity for two token sets."""
-    union = left | right
-    return len(left & right) / len(union) if union else 0.0

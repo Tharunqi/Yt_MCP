@@ -38,7 +38,7 @@ Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/you
 
 Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#Quota model|Quota model]], [[brain/tharun/projects/ai-session-2026-11-26-fr4-fr5-live-check]], [[brain/sid/resources/second-brain-conventions]].
 
-## FR-1 SDLC and FR-2 implementation stage
+## 2026-11-27 — Commit 4: FR-1 SDLC and FR-2 implementation
 
 **Goal:** Complete the SDLC workflow and validation artifacts for FR-1, then implement bounded FR-2 channel discovery.
 
@@ -48,6 +48,18 @@ Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/you
 
 **Review:** Worked: FR-1 acceptance and quota behavior are traceable through SRS, ADRs, code, tests, and Brain notes; FR-2 is bounded, covered by unit tests, and now returns live channel candidates for this seed. Focused query construction fixed the empty-result case without widening the candidate cap. Did not: an earlier AMD seed showed sponsor-description noise, some channel matches remain low-scoring, and local package build, Docker, PostgreSQL concurrency, policy review, and team review remain outstanding. Change next: assess more representative seeds and consider a minimum quality threshold before submission.
 
-**Final verification:** The prior full verification reported 68 automated tests passed and 5 opt-in live tests skipped; documentation validation passed for 6 skills and 26 Brain notes; Ruff, Compose configuration, and whitespace checks passed. The revised live MCP test also passed using a direct `https://www.youtube.com/@gameranxTV` seed for FR-2 and `safeSearch=none`. FR-2 generated `we make videos video games` and `gta things we do game`; results still included the kids' gaming channel Blippi Plays. This was not compared against `safeSearch=moderate` with identical code and queries, so the safety-filter effect remains unisolated. Package build, Docker service/PostgreSQL MCP smoke, and PostgreSQL concurrency remain unverified.
+**Final verification:** The full suite reported 68 passed and 5 opt-in live tests skipped. The revised live MCP test passed using direct channel URL `https://www.youtube.com/@gameranxTV` with `safeSearch=none`; FR-2 generated `we make videos video games` and `gta things we do game`, and results still included Blippi Plays. This was not compared against `safeSearch=moderate` with identical code and queries, so the safety-filter effect remains unisolated. Package build, Docker service/PostgreSQL MCP smoke, and PostgreSQL concurrency remain unverified.
 
 AI session summary: [[brain/sid/projects/ai-session-2026-11-27-sdlc-deliverables]].
+
+## 2026-11-28 — Commit 5: shared text scoring and Sid diagrams
+
+**Worked:** Extracted shared tokenization, ordered overlap explanations, and Jaccard scoring into `src/youtube_mcp/common/text_similarity.py`; FR-1 and FR-2 now use these helpers while keeping feature-specific stop words, query construction, and weights. Added UML, data-flow, and use-case diagram notes scoped only to Sid's FR-1/FR-2 work and the shared scoring refactor, and linked them from Sid's index and discovery project note.
+
+**Did not work:** The first full test run failed during collection because `AbstractSet` was imported from `collections.abc`. Importing it from `typing` fixed the issue. The diagrams were initially broader than Sid's contribution; they were revised to exclude other contributors' work and project-wide workflows.
+
+**Verification:** Full suite: 82 passed, 5 opt-in live tests skipped. Ruff passed. Repository documentation validation passed for 6 skills and 32 Brain notes; `git diff --check` passed. No live API calls were made for this change.
+
+**Change for next stage:** Review and commit the refactor and Sid-scoped Brain updates through a PR; keep shared project documentation outside Sid's contributor folder unchanged.
+
+Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/youtube-mcp-uml]], [[brain/sid/resources/youtube-mcp-data-flow]], [[brain/sid/resources/youtube-mcp-use-cases]], [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#FR-2|FR-2]].
