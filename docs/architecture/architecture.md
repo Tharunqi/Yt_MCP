@@ -37,7 +37,7 @@ operation that needs them.
 | Playlist planning/preview/write | `src/youtube_mcp/playlists/` | FR-5 present |
 | OAuth helpers | `src/youtube_mcp/auth/` | Used for private data and writes |
 | Quota reservations | `src/youtube_mcp/quota/` | SQLAlchemy ledger; preflight for FR-1/2/3/4/5/6/7; bounded reads; playlist writes cost 50 units each |
-| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 ranking and request-time MCP workflow implemented with unit/integration coverage; PR #11 review remains |
+| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 request-time workflow merged in PR #11; follow-up deterministic duplicate handling and sparse/empty candidate tests are in the current review branch |
 | Metadata summary | `src/youtube_mcp/summarization/` | FR-6 metadata-only MCP tool implemented |
 | Playlist analysis | `src/youtube_mcp/analytics/playlist_analysis.py` | FR-7 present; bounded and request-scoped |
 
