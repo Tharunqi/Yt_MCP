@@ -84,8 +84,8 @@ See [local-check](../../skills/local-check/SKILL.md),
   own Brain notes; it does not include credentials, OAuth files, `.env`, or
   real account data. `git diff --check` passed.
 - This host has no installed Python, Ruff, Docker, or Gitleaks command, so local
-  test/build/lint/secret-scan execution is unavailable. The new PR's CI must
-  run the repository checks and secret scan after push.
+  test/build/lint/secret-scan execution is unavailable. [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12)
+  now reports two successful GitHub checks.
 
 ## Final Tharun FR checks — 2026-11-28
 

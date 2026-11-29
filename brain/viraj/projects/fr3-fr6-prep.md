@@ -95,11 +95,11 @@ PR: [#8](https://github.com/Tharunqi/Yt_MCP/pull/8). No GitHub issue ID has been
 - Confirmed the feature changes contain no credentials, OAuth files, `.env`,
   or real account data. `git diff --check` passed.
 - **Could not run locally:** Python, Ruff, Docker, and Gitleaks are unavailable
-  in this environment. CI will need to run the new regression tests and secret
-  scan when the follow-up is pushed.
+  in this environment. The follow-up CI checks passed on GitHub.
 - **Review result:** The latest `main` includes PR #11, so the Session 4
-  deterministic duplicate-handling and sparse/empty-pool tests need a new PR
-  against `main`; they should not be added to the already merged PR #11.
+  deterministic duplicate-handling and sparse/empty-pool tests are in the
+  separate [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12) against `main`.
+  Both checks passed; teammate review is pending.
 - Related requirements and evidence: [[docs/requirements/srs#FR-3]],
   [[docs/requirements/srs#FR-6]], [[docs/architecture/architecture]],
   [[docs/testing/test-plan]], and [[docs/traceability]].

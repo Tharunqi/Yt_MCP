@@ -104,8 +104,9 @@
 - `git diff --check` passed. No secrets, OAuth files, `.env`, or real account
   data appear in the follow-up change. Local pytest, Ruff, build, and secret
   scanning cannot run because the required tools are not installed.
-- **Next:** Push the follow-up branch and open a new PR against `main`; wait for
-  CI to run its test/build/lint/docs/secret checks, then address any findings.
+- Opened [PR #12](https://github.com/Tharunqi/Yt_MCP/pull/12) against `main`.
+  GitHub reports both checks passed and no merge conflicts. Teammate review is
+  pending; local test/build/lint/secret checks could not run without tooling.
 - Related notes: [[brain/viraj/projects/fr3-fr6-prep]],
   [[docs/requirements/srs#FR-3]], [[docs/requirements/srs#FR-6]],
   [[docs/testing/test-plan]], [[docs/traceability]].
