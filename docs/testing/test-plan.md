@@ -59,6 +59,16 @@ See [local-check](../../skills/local-check/SKILL.md),
 - The follow-up main sync merged FR-7 and the FR-3 branch; GitHub CI passed on
   merged branch `ba3e2bb`. The PR has no remaining merge conflicts.
 
+## FR-3 ranking and filtering review — 2026-11-29
+
+- Added regression coverage proving duplicate candidate IDs resolve to the
+  strongest metadata representation independently of provider result order.
+- Added sparse-metadata and empty-candidate tests. Existing cases cover signal
+  ranking, exclusions, stable ties, creator diversity, and result explanations.
+- Local Python and pytest are unavailable in this Windows environment; the
+  Python launcher reports no installed Python versions. `git diff --check`
+  passed. CI must run the updated tests after this commit is pushed.
+
 ## Final Tharun FR checks — 2026-11-28
 
 - Full automated suite: 105 passed, 5 opt-in live checks skipped.

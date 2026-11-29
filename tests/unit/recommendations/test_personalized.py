@@ -129,3 +129,56 @@ def test_rank_omits_fresh_candidates_without_a_personal_or_topic_match() -> None
     assert rank_personalized_recommendations(
         [unrelated], profile, as_of=date.fromisoformat("2026-11-27")
     ) == []
+
+
+def test_rank_selects_the_best_duplicate_independent_of_input_order() -> None:
+    profile = build_preference_profile(
+        "Python tutorial",
+        [video("liked", title="data science", channel_id="fav-creator")],
+    )
+    sparse_copy = video(
+        "duplicate", title="Python basics", channel_id="creator-a"
+    )
+    richer_copy = video(
+        "duplicate",
+        title="Python data science tutorial",
+        channel_id="creator-a",
+        tags=("machine learning",),
+    )
+
+    first_order = rank_personalized_recommendations(
+        [sparse_copy, richer_copy], profile, as_of=date.fromisoformat("2026-11-27")
+    )
+    reversed_order = rank_personalized_recommendations(
+        [richer_copy, sparse_copy], profile, as_of=date.fromisoformat("2026-11-27")
+    )
+
+    assert len(first_order) == 1
+    assert first_order[0].video.title == "Python data science tutorial"
+    assert reversed_order == first_order
+
+
+def test_rank_handles_sparse_metadata_and_empty_candidate_results() -> None:
+    profile = build_preference_profile("Python tutorial", [])
+    sparse = VideoMetadata(
+        video_id="sparse",
+        title="Python tutorial",
+        description="",
+        channel_id="",
+        channel_title="",
+        published_at=None,
+        tags=(),
+        category_id=None,
+        duration=None,
+        default_language=None,
+    )
+
+    ranked = rank_personalized_recommendations(
+        [sparse], profile, as_of=date.fromisoformat("2026-11-27")
+    )
+
+    assert len(ranked) == 1
+    assert ranked[0].video.video_id == "sparse"
+    assert ranked[0].reasons == ("Topic match: python, tutorial",)
+    assert ranked[0].url.endswith("?v=sparse")
+    assert rank_personalized_recommendations([], profile) == []

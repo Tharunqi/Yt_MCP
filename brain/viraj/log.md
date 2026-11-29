@@ -72,3 +72,23 @@
 - **Could not verify:** Live YouTube calls remain opt-in; the PR still needs maintainer review and merge.
 - **Next:** Have the maintainer review PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11); address review feedback before it is merged.
 - Related notes: [[brain/viraj/projects/fr3-fr6-prep]], [[docs/requirements/srs#FR-3]], [[docs/testing/test-plan]], [[docs/traceability]].
+
+## 2026-11-29 - FR-3 Session 4 ranking and filtering
+
+- Reviewed the existing FR-3 ranker against FR-3.4–FR-3.7. Fixed duplicate-ID
+  handling so the best-scoring metadata representation wins regardless of
+  which provider source returns it first; added sparse-metadata and empty-pool
+  regression tests.
+- Documented the 45/25/20/10 base-score weights and separate channel diversity
+  adjustment in the architecture note as initial heuristics for team review.
+- **Worked:** Search and subscription-upload duplicates now have a stable
+  resolution rule; missing optional metadata does not prevent a topic-matched
+  result from being returned.
+- **Could not verify locally:** `git diff --check` passed, but no Python
+  interpreter is installed for pytest or Ruff. GitHub CI must run after push.
+- **Next:** In Session 5, review the complete FR-3/FR-6 changes, sync with the
+  latest `origin/main`, run available checks, and push the Session 4 commit on
+  the existing draft PR [#11](https://github.com/Tharunqi/Yt_MCP/pull/11).
+- Related notes: [[brain/viraj/projects/fr3-fr6-prep]],
+  [[docs/requirements/srs#FR-3]], [[docs/architecture/architecture]],
+  [[docs/testing/test-plan]], and [[docs/traceability]].
