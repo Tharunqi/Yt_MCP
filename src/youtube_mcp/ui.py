@@ -88,7 +88,12 @@ class _UIHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(page)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'")
+        content_security_policy = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "script-src 'self' 'unsafe-inline'; connect-src 'self'; "
+            "frame-ancestors 'none'"
+        )
+        self.send_header("Content-Security-Policy", content_security_policy)
         self.end_headers()
         self.wfile.write(page)
 
@@ -120,7 +125,12 @@ class _UIHandler(BaseHTTPRequestHandler):
         except Exception:
             self._send_json(
                 HTTPStatus.BAD_GATEWAY,
-                {"error": "The MCP server could not complete the request. Check that the local stack is running."},
+                {
+                    "error": (
+                        "The MCP server could not complete the request. "
+                        "Check that the local stack is running."
+                    )
+                },
             )
             return
         self._send_json(HTTPStatus.BAD_GATEWAY if response["is_error"] else HTTPStatus.OK, response)
