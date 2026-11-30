@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube MCP Studio</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101315; --panel:#191e20; --line:#30393b; --muted:#9da9a7; --text:#edf3ef; --accent:#8ee0bb; --accent2:#c2f2da; --danger:#ffb6a7; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(ellipse at 15% 0%,#20352d 0,transparent 34rem),var(--bg); color:var(--text); font:15px/1.5 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .shell { width:min(1100px,calc(100% - 36px)); margin:44px auto 72px; }
+    header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding:14px 2px 28px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:7px 0 4px; font-size:clamp(32px,5vw,48px); line-height:1.08; letter-spacing:-.04em; }
+    h2 { margin:0 0 5px; font-size:20px; letter-spacing:-.02em; }
+    p { margin:0; color:var(--muted); }
+    .health { display:flex; align-items:center; gap:9px; padding:9px 13px; border:1px solid var(--line); border-radius:999px; color:var(--muted); white-space:nowrap; font-size:13px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#d49b62; }
+    .health.ready .dot { background:var(--accent); box-shadow:0 0 14px #8ee0bb88; }
+    .notice { border:1px solid #385044; background:#17231e; padding:14px 16px; border-radius:14px; margin-bottom:22px; color:#c6d7cf; }
+    .notice strong { color:var(--accent2); }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding:0 0 10px; border-bottom:1px solid var(--line); }
+    .tab { color:var(--muted); border:1px solid transparent; background:none; border-radius:10px 10px 0 0; padding:11px 14px; font:inherit; cursor:pointer; white-space:nowrap; }
+    .tab.active { color:var(--accent2); border-color:var(--line); border-bottom-color:var(--bg); background:var(--panel); }
+    .panel { display:none; padding-top:22px; }
+    .panel.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+    .card { background:linear-gradient(145deg,#1b2122,#171b1d); border:1px solid var(--line); border-radius:16px; padding:21px; box-shadow:0 12px 40px #0002; }
+    .card.full { grid-column:1/-1; }
+    .card-head { margin-bottom:18px; }
+    .card-head p { font-size:13px; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    label { display:block; color:#c4d0ca; font-size:13px; margin-bottom:6px; }
+    .field { min-width:0; }
+    .field.wide { grid-column:1/-1; }
+    input,select { width:100%; height:42px; border-radius:9px; border:1px solid #3a4545; background:#111617; color:var(--text); padding:0 11px; font:inherit; }
+    input:focus,select:focus { outline:2px solid #8ee0bb66; border-color:var(--accent); }
+    .check { display:flex; align-items:center; gap:9px; min-height:42px; color:#c4d0ca; font-size:13px; }
+    .check input { width:17px; height:17px; accent-color:#73cda4; }
+    .action { margin-top:17px; display:flex; align-items:center; gap:12px; }
+    button.run { border:0; border-radius:10px; background:var(--accent); color:#0d1b14; font-weight:750; padding:11px 17px; font:inherit; font-weight:750; cursor:pointer; }
+    button.run:hover { background:var(--accent2); }
+    button.run:disabled { opacity:.45; cursor:not-allowed; }
+    .out { margin-top:18px; border-top:1px solid var(--line); padding-top:15px; display:none; }
+    .out.show { display:block; }
+    .out-label { color:var(--accent); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; margin-bottom:8px; }
+    pre { overflow:auto; max-height:400px; margin:0; padding:13px; border:1px solid #2c3536; border-radius:10px; background:#101415; color:#d2ddd7; font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .hint { font-size:12px; margin-top:8px; }
+    .confirm { margin-top:13px; padding:13px; border:1px solid #65533a; border-radius:11px; background:#282218; }
+    .confirm p { color:#d4c5aa; font-size:13px; margin:0 0 7px; }
+    .error { color:var(--danger)!important; }
+    footer { margin-top:24px; color:#81908a; font-size:12px; text-align:center; }
+    @media (max-width:720px) { .shell { width:min(100% - 24px,600px); margin-top:26px; } header { align-items:flex-start; flex-direction:column; gap:14px; } .grid { grid-template-columns:1fr; } .card.full { grid-column:auto; } .fields { grid-template-columns:1fr; } .field.wide { grid-column:auto; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><div class="eyebrow">YouTube Video Intelligence</div><h1>MCP Studio</h1><p>Explore, analyze, and build playlists with the tools on your local MCP server.</p></div>
+      <div class="health" id="health"><span class="dot"></span><span id="healthText">Checking server…</span></div>
+    </header>
+
+    <div class="notice"><strong>Local interface.</strong> This page is served on your computer and calls the MCP server over its local network. OAuth-only features need a Google Desktop OAuth JSON file at <code>credentials/client_secret.json</code> and your consent; start sign-in with <code>docker compose exec app python -m youtube_mcp.auth.youtube</code>. Playlist creation stays behind a separate preview and confirmation step.</div>
+
+    <nav class="tabs" aria-label="Feature areas">
+      <button class="tab active" data-tab="discover">Discover</button>
+      <button class="tab" data-tab="recommend">Recommendations</button>
+      <button class="tab" data-tab="engagement">Engagement</button>
+      <button class="tab" data-tab="playlists">Playlists</button>
+      <button class="tab" data-tab="analysis">Analysis</button>
+    </nav>
+
+    <section class="panel active" id="discover">
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><h2>Similar videos</h2><p>Rank a bounded set of public videos from a seed.</p></div>
+          <form data-tool="find_similar_videos">
+            <div class="fields">
+              <div class="field wide"><label for="sv-video">YouTube video URL or ID</label><input id="sv-video" name="video_url_or_id" required placeholder="https://youtube.com/watch?v=…"></div>
+              <div class="field"><label for="sv-max">Maximum results</label><input id="sv-max" name="max_results" type="number" min="1" max="25" value="10" data-kind="number"></div>
+            </div>
+            <div class="action"><button class="run">Find similar videos</button></div>
+            <div class="out" aria-live="polite"></div>
+          </form>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Similar channels</h2><p>Start with a channel URL, handle, or ID.</p></div>
+          <form data-tool="find_similar_channels">
+            <div class="fields">
+              <div class="field wide"><label for="sc-channel">YouTube channel URL, handle, or ID</label><input id="sc-channel" name="channel_url_handle_or_id" required placeholder="https://www.youtube.com/@channel"></div>
+              <div class="field"><label for="sc-max">Maximum results</label><input id="sc-max" name="max_results" type="number" min="1" max="10" value="10" data-kind="number"></div>
+            </div>
+            <div class="action"><button class="run">Find similar channels</button></div>
+            <div class="out" aria-live="polite"></div>
+          </form>
+        </article>
+        <article class="card full">
+          <div class="card-head"><h2>Metadata summary</h2><p>Summarizes public metadata only; it does not describe spoken content.</p></div>
+          <form data-tool="summarize_video_metadata">
+            <div class="fields"><div class="field wide"><label for="summary-video">YouTube video URL or ID</label><input id="summary-video" name="video_url_or_id" required placeholder="Video URL or ID"></div></div>
+            <div class="action"><button class="run">Summarize metadata</button></div><div class="out" aria-live="polite"></div>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="recommend">
+      <div class="grid">
+        <article class="card full">
+          <div class="card-head"><h2>Personalized recommendations</h2><p>Uses read-only YouTube account signals. Your inferred profile is request-scoped.</p></div>
+          <form data-tool="recommend_videos">
+            <div class="fields">
+              <div class="field wide"><label for="rec-topic">Topic</label><input id="rec-topic" name="topic" required maxlength="200" placeholder="e.g. beginner landscape photography"></div>
+              <div class="field wide"><label for="rec-playlists">Optional playlist IDs (up to 3, separated by commas)</label><input id="rec-playlists" name="selected_playlist_ids" data-kind="array" placeholder="PL… , PL…"></div>
+              <div class="field"><label for="rec-max">Maximum results</label><input id="rec-max" name="max_results" type="number" min="1" max="10" value="10" data-kind="number"></div>
+              <label class="check"><input type="checkbox" name="include_subscription_uploads" checked data-kind="boolean"> Include recent uploads from subscriptions</label>
+            </div>
+            <div class="action"><button class="run">Recommend videos</button></div><div class="out" aria-live="polite"></div>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="engagement">
+      <div class="grid">
+        <article class="card full">
+          <div class="card-head"><h2>Engagement analysis</h2><p>Reads authorized likes, subscriptions, and selected playlist items for the requested date range.</p></div>
+          <form data-tool="analyze_engagement">
+            <div class="fields">
+              <div class="field"><label for="eng-start">Start date</label><input id="eng-start" name="start_date" type="date" required></div>
+              <div class="field"><label for="eng-end">End date</label><input id="eng-end" name="end_date" type="date" required></div>
+              <div class="field wide"><label for="eng-playlists">Optional playlist IDs (separated by commas)</label><input id="eng-playlists" name="selected_playlist_ids" data-kind="array" placeholder="PL… , PL…"></div>
+              <div class="field"><label for="eng-compare-start">Comparison start (optional)</label><input id="eng-compare-start" name="comparison_start_date" type="date"></div>
+              <div class="field"><label for="eng-compare-end">Comparison end (optional)</label><input id="eng-compare-end" name="comparison_end_date" type="date"></div>
+            </div>
+            <div class="action"><button class="run">Analyze engagement</button></div><div class="out" aria-live="polite"></div>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="playlists">
+      <div class="grid">
+        <article class="card full">
+          <div class="card-head"><h2>Build a playlist preview</h2><p>Searches and plans a constrained playlist. This step does not write to your account.</p></div>
+          <form id="previewForm" data-tool="preview_playlist">
+            <div class="fields">
+              <div class="field wide"><label for="pl-topic">Topic or search request</label><input id="pl-topic" name="topic" required placeholder="What should the playlist cover?"></div>
+              <div class="field"><label for="pl-duration">Total duration (minutes)</label><input id="pl-duration" name="total_duration_minutes" type="number" min="1" required data-kind="number"></div>
+              <div class="field"><label for="pl-max">Maximum video length (optional)</label><input id="pl-max" name="max_video_length_minutes" type="number" min="1" data-kind="number"></div>
+              <div class="field"><label for="pl-title">Playlist title</label><input id="pl-title" name="playlist_title" required maxlength="150"></div>
+              <div class="field"><label for="pl-visibility">Visibility</label><select id="pl-visibility" name="visibility"><option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></div>
+              <div class="field"><label for="pl-language">Language (optional)</label><input id="pl-language" name="language" placeholder="English or en"></div>
+            </div>
+            <div class="action"><button class="run">Create preview</button></div><div class="out" aria-live="polite"></div>
+          </form>
+          <div class="confirm" id="confirmBox">
+            <p id="previewState">Create and review a preview before confirming a playlist write.</p>
+            <label class="check"><input id="confirmCheck" type="checkbox" disabled> I reviewed this preview and want to create the playlist with the displayed visibility.</label>
+            <div class="action"><button id="createButton" class="run" disabled>Create confirmed playlist</button></div>
+            <div class="out" id="createOutput" aria-live="polite"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" id="analysis">
+      <div class="grid">
+        <article class="card">
+          <div class="card-head"><h2>Analyze a video</h2><p>Descriptive metadata analysis only.</p></div>
+          <form data-tool="analyze_video"><div class="fields"><div class="field wide"><label for="av-id">Video URL or ID</label><input id="av-id" name="video_url_or_id" required></div></div><div class="action"><button class="run">Analyze video</button></div><div class="out" aria-live="polite"></div></form>
+        </article>
+        <article class="card">
+          <div class="card-head"><h2>Analyze a playlist</h2><p>Returns metadata measures for playlist items.</p></div>
+          <form data-tool="analyze_playlist"><div class="fields"><div class="field wide"><label for="ap-id">Playlist ID</label><input id="ap-id" name="playlist_id" required></div></div><div class="action"><button class="run">Analyze playlist</button></div><div class="out" aria-live="polite"></div></form>
+        </article>
+      </div>
+    </section>
+    <footer>Runs locally. API keys and OAuth tokens are handled by the MCP service and are not entered into this page.</footer>
+  </main>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.toggle('active', item === tab));
+      document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('active', panel.id === tab.dataset.tab));
+    }));
+
+    const health = document.getElementById('health');
+    fetch('/api/health').then((response) => {
+      if (!response.ok) throw new Error();
+      health.classList.add('ready');
+      document.getElementById('healthText').textContent = 'MCP server connected';
+    }).catch(() => { document.getElementById('healthText').textContent = 'MCP server offline'; });
+
+    function setOutput(element, payload, isError = false) {
+      element.classList.add('show');
+      element.innerHTML = `<div class="out-label">${isError ? 'Request error' : 'Tool result'}</div><pre></pre>`;
+      element.querySelector('pre').textContent = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+      element.querySelector('.out-label').classList.toggle('error', isError);
+    }
+
+    function formArguments(form) {
+      const args = {};
+      for (const field of form.elements) {
+        if (!field.name) continue;
+        const kind = field.dataset.kind;
+        if (kind === 'boolean') { args[field.name] = field.checked; continue; }
+        const value = field.value.trim();
+        if (!value) continue;
+        if (kind === 'number') args[field.name] = Number(value);
+        else if (kind === 'array') args[field.name] = value.split(/[\n,]+/).map((part) => part.trim()).filter(Boolean);
+        else args[field.name] = value;
+      }
+      return args;
+    }
+
+    async function callTool(tool, argumentsValue) {
+      const response = await fetch('/api/tool', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({tool, arguments:argumentsValue}) });
+      const payload = await response.json();
+      if (!response.ok || payload.is_error) throw new Error(typeof payload.result === 'string' ? payload.result : (payload.error || JSON.stringify(payload.result)));
+      return payload.result;
+    }
+
+    document.querySelectorAll('form[data-tool]').forEach((form) => form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button.run');
+      const output = form.querySelector('.out');
+      if (form.id === 'previewForm') {
+        const createButton = document.getElementById('createButton');
+        createButton.dataset.previewId = '';
+        createButton.disabled = true;
+        const confirmCheck = document.getElementById('confirmCheck');
+        confirmCheck.checked = false;
+        confirmCheck.disabled = true;
+        document.getElementById('previewState').textContent = 'Generating a new preview…';
+      }
+      button.disabled = true; button.textContent = 'Working…';
+      try {
+        const result = await callTool(form.dataset.tool, formArguments(form));
+        setOutput(output, result);
+        if (form.id === 'previewForm') {
+          const previewId = result && result.preview_id;
+          const canCreate = Boolean(previewId && result.can_create);
+          document.getElementById('createButton').dataset.previewId = canCreate ? previewId : '';
+          document.getElementById('createButton').disabled = !canCreate || !document.getElementById('confirmCheck').checked;
+          document.getElementById('confirmCheck').disabled = !canCreate;
+          document.getElementById('confirmCheck').checked = false;
+          document.getElementById('previewState').textContent = canCreate ? `Preview ready: ${result.playlist_title} · ${result.visibility}. Review the returned items above, then explicitly confirm.` : 'This preview contains no creatable items.';
+          if (canCreate) document.getElementById('createButton').disabled = true;
+        }
+      } catch (error) { setOutput(output, error.message, true); }
+      finally { button.disabled = false; button.textContent = form.id === 'previewForm' ? 'Create preview' : 'Run again'; }
+    }));
+
+    document.getElementById('confirmCheck').addEventListener('change', (event) => {
+      const button = document.getElementById('createButton');
+      button.disabled = !event.target.checked || !button.dataset.previewId;
+    });
+    document.getElementById('createButton').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      if (!document.getElementById('confirmCheck').checked || !button.dataset.previewId) return;
+      button.disabled = true; button.textContent = 'Creating…';
+      try {
+        const result = await callTool('create_playlist_from_preview', {preview_id:button.dataset.previewId, confirmed_by_user:true});
+        setOutput(document.getElementById('createOutput'), result);
+        button.dataset.previewId = '';
+        document.getElementById('confirmCheck').checked = false;
+        document.getElementById('confirmCheck').disabled = true;
+        document.getElementById('previewState').textContent = 'This preview has been used. Create a new preview before another playlist write.';
+      } catch (error) { setOutput(document.getElementById('createOutput'), error.message, true); }
+      finally {
+        button.dataset.previewId = '';
+        const confirmCheck = document.getElementById('confirmCheck');
+        confirmCheck.checked = false;
+        confirmCheck.disabled = true;
+        button.disabled = true;
+        button.textContent = 'Create confirmed playlist';
+        document.getElementById('previewState').textContent = 'This preview has been submitted. Create a fresh preview before another playlist write.';
+      }
+    });
+  </script>
+</body>
+</html>

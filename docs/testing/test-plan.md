@@ -8,6 +8,7 @@ independent of live YouTube. Live tests are opt-in and supplemental.
 | TQ-1 unit | Deterministic unit tests for feature logic, validators, ranking, quota, planner, and tools | GitHub CI passed on merged branch `ba3e2bb`; 5 opt-in live tests are skipped; FR-3 service tests are in `tests/unit/recommendations/test_service.py` | Add remaining feature coverage as requirements are completed |
 | TQ-2 integration | Fakes/fixtures across provider and feature boundaries | `tests/integration/test_discovery_mcp.py`; FR-3 MCP flow in `tests/integration/test_recommendations_mcp.py`; GitHub CI passed on merged branch `ba3e2bb` | Broader auth, engagement, playlist, and provider integration matrix |
 | TQ-3 system/E2E | Invoke tools through MCP for FR-1–FR-7 | No complete FR-1–FR-7 E2E currently | Build E2E per implemented feature and SK-1 |
+| Local UI | Open the Compose UI, invoke each feature through its forms, and confirm playlist creation remains gated by the reviewed preview | UI service and MCP client bridge are implemented; browser-to-tool smoke has not yet been recorded | Smoke the Compose UI and verify read-only and confirmation-gated paths |
 | TQ-4 negative | Invalid/unavailable IDs, missing metadata, quota, expired OAuth, API errors | Existing FR-1 and playlist negatives | Complete error matrix for each feature/provider |
 | TQ-5 CI isolation | Run mocks/fixtures without live API credentials | CI runs pytest with live tests skipped unless opted in | Keep live tests out of required CI path |
 | TQ-6 quota preflight | Assert insufficient quota rejects before any provider call | FR-1 unit/integration tests, FR-4 reject-before-fetch test, FR-4/FR-5 estimates and accounting tests, and quota ledger tests | Verify PostgreSQL concurrency |
@@ -96,4 +97,19 @@ See [local-check](../../skills/local-check/SKILL.md),
 - FR-5: live constrained preview returned a private preview. A no-confirmation create request returned `confirmation_required` and made no changes. The user confirmed that a prior preview was explicitly approved and the playlist was created in their account.
 - FR-7: live playlist and single-video analyses returned metadata through MCP. Derived results were not saved.
 - The standalone local `python -m build` command is unavailable because `build` is not installed on the host. The Docker image built and packaged the current code. The existing CI workflow runs the full package build on PRs.
-- PR #10 is open. Its GitHub Actions checks and the required teammate review are pending.
+- PR #10 delivered the merged FR-7 implementation; broader SK-1 acceptance
+  remains open.
+
+## Local MCP UI assembly — 2026-11-29
+
+- Python syntax compilation, `docker compose config --quiet`, HTML parsing (8
+  tool forms and 5 tabs), JavaScript syntax checking, repository documentation
+  validation (6 skills and 35 Brain notes), and `git diff --check` passed.
+- The first image-build attempt could not reach Docker Desktop. Sid later ran
+  `docker compose up --build -d`; service status showed app/UI running and the
+  database healthy. The UI reached playlist creation and Google returned the
+  write-scope OAuth callback. The final playlist result was not confirmed.
+- The host wheel build could not start because `setuptools.build_meta` is not
+  installed in the host Python environment. The automated suite was not run;
+  complete the local UI smoke item in the table above before treating all UI
+  paths as verified.

@@ -8,8 +8,10 @@ claimed as implemented. The implementation reference is [[brain/sid/projects/you
 
 ```mermaid
 flowchart LR
-    User[Authorised user] <--> Host[Chatbot host and MCP client]
-    Host <-->|Streamable HTTP| Server[FastMCP server]
+    User[Authorised user] <--> Browser[Local browser]
+    Browser <--> UI[Loopback web UI]
+    UI <-->|MCP Streamable HTTP| Server[FastMCP server]
+    Host[Chatbot host and MCP client] <-->|MCP Streamable HTTP| Server
     Server --> Features[Feature services]
     Features --> Provider[YouTube provider interface]
     Provider <-->|HTTPS| API[YouTube Data API v3]
@@ -30,14 +32,15 @@ operation that needs them.
 
 | Concern | Repository location | Status |
 |---|---|---|
-| MCP entry point and tool registration | `src/youtube_mcp/server.py` | FR-1, FR-4, FR-5, FR-7 tools |
+| MCP entry point and tool registration | `src/youtube_mcp/server.py` | Registered tools for FR-1 through FR-7 |
+| Local browser UI and MCP client bridge | `src/youtube_mcp/ui.py`, `src/youtube_mcp/ui.html` | Separate Compose service; invokes the registered tools over Streamable HTTP |
 | YouTube API adapters | `src/youtube_mcp/providers/youtube.py` | Shared provider classes |
 | Public video and channel discovery | `src/youtube_mcp/discovery/similar_videos.py`, `src/youtube_mcp/discovery/similar_channels.py` | FR-1 and FR-2 implemented with bounded candidate pools |
 | Engagement calculations | `src/youtube_mcp/engagement/` | FR-4 present |
 | Playlist planning/preview/write | `src/youtube_mcp/playlists/` | FR-5 present |
 | OAuth helpers | `src/youtube_mcp/auth/` | Used for private data and writes |
 | Quota reservations | `src/youtube_mcp/quota/` | SQLAlchemy ledger; preflight for FR-1/2/3/4/5/6/7; bounded reads; playlist writes cost 50 units each |
-| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 request-time workflow merged in PR #11; follow-up deterministic duplicate handling and sparse/empty candidate tests are in the current review branch |
+| Personalized recommendations | `src/youtube_mcp/recommendations/`, `auth/`, `providers/`, `quota/` | FR-3 request-time workflow and deterministic duplicate/sparse/empty-pool handling merged in PRs #11 and #12 |
 | Metadata summary | `src/youtube_mcp/summarization/` | FR-6 metadata-only MCP tool implemented |
 | Playlist analysis | `src/youtube_mcp/analytics/playlist_analysis.py` | FR-7 present; bounded and request-scoped |
 
@@ -132,11 +135,14 @@ are deferred; `Base.metadata.create_all` only creates missing tables.
 
 Docker Compose runs the MCP app and PostgreSQL on a private compose network. The
 MCP process listens on the container interface; Compose publishes port 8000 on
-host loopback only (`127.0.0.1:8000`). YouTube and Google OAuth are external
-HTTPS boundaries. API responses are untrusted data. Secrets are supplied
-through the runtime environment or protected local OAuth files, never embedded
-in source, images, Brain notes, fixtures, or logs. Remote deployment needs a
-separate authentication, TLS, and Origin/host review.
+host loopback only (`127.0.0.1:8000`). A separate UI container connects to the
+MCP endpoint over the Compose network; its browser port is also published on
+host loopback only (`127.0.0.1:8081`). The UI uses a fixed allowlist of MCP tool
+names and submits JSON arguments to its same-origin local bridge. YouTube and
+Google OAuth are external HTTPS boundaries. API responses are untrusted data.
+Secrets are supplied through the runtime environment or protected local OAuth
+files, never embedded in source, images, Brain notes, fixtures, or logs. Remote
+deployment needs a separate authentication, TLS, and Origin/host review.
 
 Open design decisions are recorded in the [SRS](../requirements/srs.md) and
 [development plan](../development-plan.md).

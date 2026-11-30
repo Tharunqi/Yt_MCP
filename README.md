@@ -1,11 +1,11 @@
 # YouTube Video Intelligence MCP Server
 
-A Python MCP server for bounded YouTube video/channel discovery, request-time
-personalized recommendations, metadata summaries, account engagement analysis,
-and user-confirmed playlist creation. The current codebase implements FR-1,
-FR-2, FR-4, FR-6, and the implemented portions of FR-5; FR-3 now has a
-request-time ranking workflow. See the [requirements](docs/requirements/srs.md)
-and [traceability matrix](docs/traceability.md) for the project-wide status.
+A Python MCP server for bounded YouTube discovery, personalized recommendations,
+metadata summaries, account engagement analysis, and user-confirmed playlist
+workflows. Implementations for FR-1 through FR-7 are present, with a local
+browser UI for invoking the MCP tools. System-level SK-1 acceptance and release
+evidence are still tracked separately. See the [requirements](docs/requirements/srs.md)
+and [traceability matrix](docs/traceability.md) for project status.
 
 ## Local development
 
@@ -31,9 +31,22 @@ and [traceability matrix](docs/traceability.md) for the project-wide status.
    pytest -p no:cacheprovider tests
    ```
 
-5. For the PostgreSQL-backed MCP server, use `docker compose up --build -d`.
-   Connect an MCP client to `http://localhost:8000/mcp`; see the [local-check
-   skill](skills/local-check/SKILL.md) for a read-only smoke workflow.
+5. Start the PostgreSQL-backed MCP server and local browser UI with
+   `docker compose up --build -d`. Open [http://localhost:8081](http://localhost:8081)
+   for the UI, or connect an MCP client to `http://localhost:8000/mcp`. Both
+   host ports bind to loopback only. The UI provides forms for FR-1 through
+   FR-7; playlist creation requires a separate preview and explicit
+   confirmation. See the [local-check skill](skills/local-check/SKILL.md) for
+   a read-only MCP smoke workflow.
+
+OAuth-only features need a Google OAuth client configured as a **Desktop app**.
+Save its downloaded JSON as `credentials/client_secret.json` (this folder is
+mounted read-only inside the app container). Start the local read-only consent flow with
+`docker compose exec app python -m youtube_mcp.auth.youtube`; follow the URL
+printed in the terminal and return to the UI after consent. The container sees
+new files in the mounted folder without a restart. Playlist writes may request
+the additional YouTube write scope when first used. Keep the JSON file private
+and out of commits.
 
 Live provider checks are opt-in and make real, low-cost public API requests:
 

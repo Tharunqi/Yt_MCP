@@ -63,3 +63,19 @@ AI session summary: [[brain/sid/projects/ai-session-2026-11-27-sdlc-deliverables
 **Change for next stage:** Review and commit the refactor and Sid-scoped Brain updates through a PR; keep shared project documentation outside Sid's contributor folder unchanged.
 
 Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/youtube-mcp-uml]], [[brain/sid/resources/youtube-mcp-data-flow]], [[brain/sid/resources/youtube-mcp-use-cases]], [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#FR-2|FR-2]].
+
+## 2026-11-29 — Commit 6: assemble MCP UI (pending)
+
+**Goal:** Sync the contributor branch with the latest `main`, expose the integrated MCP tools through a local browser UI, and keep playlist writes behind the existing review-and-confirm safeguards.
+
+**Worked:** Fast-forwarded `siddharth` to `origin/main` at `3343e30`, which includes the implemented FR-1–FR-7 tools. Added a separate local UI service and browser forms for discovery, recommendations, engagement, playlist preview/creation, and video/playlist analysis. The UI invokes allowlisted tools through MCP Streamable HTTP, serves on loopback port 8081, and requires a reviewed preview plus a separate confirmation control before playlist creation. Updated the README, architecture, API reference, release checklist, test plan, and Sid notes.
+
+**Did not work:** The initial Docker image build could not run because Docker Desktop's daemon was not active. The first OAuth attempt also found only `.gitkeep` in `/run/secrets`; after Sid added the private client JSON and completed the write-scope callback, the playlist create result was not confirmed. The host package build could not start because `setuptools.build_meta` is unavailable in the host Python environment. The full test suite and other OAuth UI paths remain unverified.
+
+**Verification:** Python syntax, `docker compose config --quiet`, HTML parsing (eight tool forms), JavaScript syntax, repository docs validation (6 skills and 35 Brain notes), and `git diff --check` passed. Sid built and started the Compose stack; app/UI were running and PostgreSQL was healthy. The UI reached a playlist-create tool call and Google completed its write-scope callback, but no playlist result was reported. No automated suite was run.
+
+OAuth follow-up: updated the README and UI with the expected private credential path and consent command. No credential values or contents were copied into the Brain.
+
+**Change for next stage:** Start Docker Desktop, build and run the Compose stack, verify the UI can call MCP tools, and walk the OAuth and confirmed playlist paths before submitting the changes through a PR.
+
+Related: [[brain/sid/projects/youtube-mcp-discovery]], [[docs/architecture/architecture]], [[docs/api/mcp-tools]], [[docs/testing/test-plan]], [[docs/release-checklist]].

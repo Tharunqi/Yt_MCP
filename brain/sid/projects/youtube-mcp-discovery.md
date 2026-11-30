@@ -1,6 +1,6 @@
 # YouTube MCP — Similar Video and Channel Discovery
 
-- **Status:** FR-1/FR-2 are merged on `main` ([PR #6](https://github.com/Tharunqi/Yt_MCP/pull/6), [PR #7](https://github.com/Tharunqi/Yt_MCP/pull/7)). The checkout is at `b4912ce`; a shared text-similarity refactor is currently uncommitted. The refactor passed the automated suite and Ruff on 2026-11-28.
+- **Status:** FR-1/FR-2 and shared text-scoring changes are merged through [PR #13](https://github.com/Tharunqi/Yt_MCP/pull/13); the checkout is synced to `origin/main` at `3343e30`. A local browser UI and Compose service are being added on branch `siddharth`; no UI container has been built or started yet.
 - **Contributor:** [[brain/sid/Sid]]
 - **Requirements:** [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#FR-2|FR-2]]
 - **Issue:** TBD
@@ -34,6 +34,34 @@ Sid's reference views are [[brain/sid/resources/youtube-mcp-uml]],
 discovery work and its shared text-scoring refactor only; other contributors'
 features and project-wide workflows are outside their scope.
 
+### MCP server browser UI
+
+The integrated MCP server exposes the implemented FR-1 through FR-7 tools.
+This stage adds a browser UI in `src/youtube_mcp/ui.html` and a local MCP client
+bridge in `src/youtube_mcp/ui.py`. A separate Compose service serves the page
+on loopback port 8081 and calls the MCP endpoint over Streamable HTTP. The UI
+includes forms for discovery, recommendations, engagement, playlist preview
+and creation, and metadata analysis. Playlist writes require a valid preview
+plus a separate explicit confirmation control.
+
+Python syntax, Compose configuration, HTML parsing (eight tool forms), the UI
+JavaScript syntax, repository documentation validation, and `git diff --check`
+passed on 2026-11-29. Sid later built and started the Compose stack; service
+status showed app, UI, and healthy database containers. The UI reached the
+playlist creation tool, and Google completed the OAuth callback for the
+additional write scope. The final playlist result and full test suite remain
+unverified. See [[docs/architecture/architecture]], [[docs/api/mcp-tools]],
+and [[docs/testing/test-plan]].
+
+### OAuth setup diagnosis
+
+After the stack was started, the app container's `/run/secrets` mount initially
+contained only `.gitkeep`; no Google OAuth Desktop client JSON was present.
+Sid added the private file at `credentials/client_secret.json` (its contents
+are not recorded here). The playlist-write OAuth callback then completed for
+the additional scope; the final playlist operation result is not confirmed.
+The README and UI show the credential path and consent command.
+
 Provider and MCP live checks are opt-in through `RUN_YOUTUBE_LIVE_TESTS=1` and require `YOUTUBE_API_KEY`. On 2026-11-27, the automated suite reported 68 passed and 5 skipped; Ruff and repository documentation validation passed. After refining FR-2 queries, the live MCP test for `8vRhCUPB6Jk` returned ten similar videos and nine similar channels for TheCubicle. Package build and Docker MCP smoke remain unverified. See [[brain/sid/log]] and [[docs/testing/test-plan]].
 
 ### FR-2 channel-level revision
@@ -54,10 +82,11 @@ isolate the effect of `safeSearch`.
 
 ## Next work
 
-1. Have the team review and commit this branch through a PR; create GitHub Issues from [[docs/development-plan]].
-2. Verify PostgreSQL reservation and concurrency behavior before relying on it in deployment.
-3. Verify the `.env`-provided API key is available to the app container without appearing in logs, CI, or committed files.
-4. Run the revised FR-2 check against representative channel URLs and evaluate whether description and recurring upload signals distinguish creator format from one-off topics.
+1. Start Docker Desktop, build the app/UI images, and smoke the local UI against the MCP service.
+2. Check the OAuth account flows and the playlist preview/confirmation path from the UI.
+3. Run the full automated suite and Ruff after Docker and Python dependencies are available.
+4. Submit the branch through a reviewed PR; create GitHub Issues from [[docs/development-plan]].
+5. Verify PostgreSQL reservation and concurrency behavior, secret handling, and representative FR-2 ranking quality before release.
 
 ## Review
 
