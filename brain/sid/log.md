@@ -90,16 +90,36 @@ OAuth follow-up: updated the README and UI with the expected private credential 
 
 **Change for next stage:** Keep CI lint checks green and include all UI smoke paths in local verification.
 
-## 2026-12-04 — Pending worktree audit (not committed)
+## 2026-12-04 — Commit 8: skill checks and Stage 2 review
 
-**Scope:** Organize the requested Brain workflow skill paths, add automated skill/documentation regression checks, reconcile the playlist workflow with the current MCP tools, and review Stage 2 artifacts.
+**Commit:** `8cabd1a` — `added a few tests and secondbrain updates`.
 
-**Worked:** Added canonical Brain skill paths with compatibility links, a Stage 2 review note, and regression checks for skill locations, workflow requirements, ADR citations, and the quota-ledger ER diagram. Final verification reported Ruff passed, 119 tests passed, five opt-in live tests skipped, repository documentation validation passed for six skills and 36 Brain notes, Compose configuration passed, and `git diff --check` passed.
+**Worked:** Moved the Brain workflow skills to `skills/brain/` with compatibility symlinks, added validator checks and unit tests for skills/ADR citations/design artifacts, corrected local-check and playlist skill guidance, and added the Stage 2 review. The suite passed 119 tests with five opt-in live tests skipped; Ruff and documentation validation passed.
 
-**Did not work:** Package build setup was blocked when PyPI DNS resolution failed while installing isolated build requirements; a no-isolation retry confirmed `setuptools` is also absent from the virtualenv. Docker service checks were blocked because Docker Desktop is not running. Gitleaks is not installed locally, and no live API requests were made.
+**Did not work:** The isolated package build could not resolve PyPI, Docker service checks were unavailable, and live API checks were not opted in.
 
-**Change next:** Re-run the complete automated suite after these pending changes; complete package build and Docker/UI checks in an environment with network and Docker available. Do not treat the pending worktree audit as a commit.
+**Change for next stage:** Add system-path and docs entry points for feature delivery while keeping this contribution log aligned with commits.
 
-Related: [[brain/sid/projects/stage-2-review]], [[brain/sid/index]], [[docs/testing/skill-evaluations]].
+## 2026-12-04 — Commit 9: remove test-file trailing line
 
-Related: [[brain/sid/projects/youtube-mcp-discovery]], [[docs/architecture/architecture]], [[docs/api/mcp-tools]], [[docs/testing/test-plan]], [[docs/release-checklist]].
+**Commit:** `cc3633d` — `fixed whitespace error`.
+
+**Worked:** Removed the extra blank line at EOF from the repository docs test. Ruff, `git diff --check`, and the five targeted tests passed.
+
+**Did not work:** No product issue; CI correctly rejected the whitespace-only formatting defect.
+
+**Change for next stage:** Keep whitespace checks in the final local verification.
+
+## 2026-12-04 — Commit 10: Stage 3 tests, docs, and report
+
+**Scope:** Add a testing guide and canonical defect log, add offline MCP system tests for FR-4/FR-5 alongside existing FR-1/FR-2/FR-3 MCP tests, add isolated PostgreSQL quota-ledger integration tests, refresh traceability, record my Stage 3 review, and complete the software engineering report in LaTeX.
+
+**Commit message:** `test: complete Stage 3 tests and report`.
+
+**Worked:** The full suite with the disposable PostgreSQL database passed 130 tests with five opt-in live tests skipped; all four system tests and all three PostgreSQL reservation/settlement, atomicity, and concurrency tests passed. A later default run passed 127 tests and skipped eight (the five live tests and three PostgreSQL tests, both opt-in). Ruff, repository validation (6 skills and 37 Brain notes), Compose configuration, and `git diff --check` passed. CI now provisions PostgreSQL for these integration tests. I completed `docs/se-report.tex`, revised the narration to first person, changed my contributor label to Siddharth, removed Section 10, and confirmed that the LaTeX document compiles successfully. The user verified the local UI and confirmed that it works.
+
+**Did not work:** Package build remains blocked by missing local `setuptools` and PyPI DNS. No live API requests were made; Gitleaks was not available locally.
+
+**Change next:** After creating the commit, record its hash, then push the change set for PR review. Track the remaining release checks separately.
+
+Related: [[brain/sid/projects/stage-3-review]], [[docs/testing]], [[docs/defects]], [[docs/traceability]].

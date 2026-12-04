@@ -24,7 +24,9 @@ metadata at startup until migrations are added.
 ## Consequences and limitations
 
 The shared database coordinates reservations across processes when PostgreSQL
-locking behaves as intended. Unit tests currently use SQLite; PostgreSQL
-concurrency has not been verified. `create_all` is not a schema migration or
-upgrade strategy. Production database topology, backups, and migrations remain
-open decisions.
+locking behaves as intended. SQLite unit tests cover ledger behavior; opt-in
+PostgreSQL integration tests now verify reservation/settlement, atomic bucket
+rejection, and concurrent reservations against a disposable database. The
+local PostgreSQL suite passed on 2026-12-04, and CI is configured to run it.
+`create_all` is not a schema migration or upgrade strategy. Production database
+topology, backups, and migrations remain open decisions.

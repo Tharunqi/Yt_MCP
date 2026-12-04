@@ -12,7 +12,7 @@ The provider in `src/youtube_mcp/providers/youtube.py` retains Tharun's `YouTube
 
 FR-1 is implemented in `src/youtube_mcp/discovery/similar_videos.py` and registered alongside the existing tools in `src/youtube_mcp/server.py`. It validates a video URL or ID, resolves the seed, builds up to three metadata-derived search queries, gathers a bounded candidate pool, removes the seed and duplicate IDs, and returns ranked results with short reasons. Ranking uses Jaccard overlap for title (45%), tags (30%), description (20%), and an exact category match (5%). Missing signals contribute zero; video ID breaks score ties deterministically.
 
-Quota preflight and accounting use `src/youtube_mcp/quota/`. The SQLAlchemy ledger reserves the standard and Search Queries buckets atomically, tracks attempted calls, and settles reservations after success or failure. The quota day follows Pacific Time. PostgreSQL is the production locking target; ledger unit tests use SQLite. Tables are created from SQLAlchemy metadata because migrations are deferred.
+Quota preflight and accounting use `src/youtube_mcp/quota/`. The SQLAlchemy ledger reserves the standard and Search Queries buckets atomically, tracks attempted calls, and settles reservations after success or failure. The quota day follows Pacific Time. SQLite unit tests cover basic ledger behavior; opt-in PostgreSQL tests in `tests/integration/test_quota_ledger_postgres.py` verify settlement, atomic two-bucket rejection, and concurrent reservations using a disposable local database. Tables are created from SQLAlchemy metadata because migrations are deferred.
 
 ### Shared text-similarity refactor
 

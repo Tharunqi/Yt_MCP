@@ -16,5 +16,9 @@
 ## Project implication
 
 Quota reserve/update/settle operations need clear transaction boundaries and
-rollback behavior. Exercise the actual PostgreSQL backend in concurrency tests;
-SQLite unit tests do not prove production locking. See [[brain/sid/resources/youtube-mcp-requirements#Quota model|quota model]] and [[docs/adr/0003-sqlalchemy-quota-ledger]].
+rollback behavior. The opt-in PostgreSQL integration suite now exercises
+reservation/settlement, atomic rejection, and concurrent reservations against
+an isolated local database; SQLite unit tests remain the fast default. See
+[[brain/sid/resources/youtube-mcp-requirements#Quota model|quota model]],
+[[docs/adr/0003-sqlalchemy-quota-ledger]], and
+`tests/integration/test_quota_ledger_postgres.py`.
