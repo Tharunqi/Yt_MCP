@@ -64,4 +64,3 @@ def test_vault_has_stage_two_review_and_er_design() -> None:
     )
     assert "erDiagram" in architecture
     assert "QUOTA_RESERVATION" in architecture
-
