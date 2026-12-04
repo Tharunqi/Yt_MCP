@@ -63,4 +63,6 @@ RUN_YOUTUBE_LIVE_TESTS=1 pytest -v tests/live/test_youtube_provider_live.py
 - [Development plan](docs/development-plan.md)
 - [Traceability](docs/traceability.md)
 - [Testing and skill evaluations](docs/testing/)
+- [Testing guide and latest results](docs/testing.md)
+- [Defect and regression log](docs/defects.md)
 - [Release checklist](docs/release-checklist.md)

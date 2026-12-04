@@ -12,7 +12,7 @@ follows [[brain/Team]].
 |---|---|---|---|
 | 1. Requirements and repository | SRS, Brain workflow, CI skeleton, research notes | Reviewed SRS; >=10 distilled research notes; AGENTS; CI green | Artifacts and ten notes present; team review pending |
 | 2. Design | Architecture, data model, ADRs, local-check, traceability | Reviewed diagrams/ADRs; checked local workflow | Docs and diagrams are present; Docker Compose and the FR-7 read-only MCP check now passed; team review pending |
-| 3. Feature delivery | FR-1–FR-7 incrementally with regression tests and skill evaluations | Per-feature acceptance tests; defect log; stage reviews; CI green | FR-1–FR-7 MCP tools are present; FR-3 workflow and ranking regressions merged in PRs #11 and #12; product skill E2E remains |
+| 3. Feature delivery | FR-1–FR-7 incrementally with regression tests and skill evaluations | Per-feature acceptance tests; defect log; stage reviews; CI green | FR-1–FR-7 MCP tools and unit/integration tests are present; offline FR-1–FR-5 system smoke added; product skill E2E remains |
 | 4. Product validation and release | SK-1 E2E, live demo, end-to-end trace, release | All features demonstrated; review/approval; changelog and tag | Not ready; complete SK-1 validation, local UI smoke, policy review, and team approval remain |
 
 ## Work items
@@ -28,7 +28,7 @@ follows [[brain/Team]].
 | Implement FR-7 playlist/video analysis | Tharun | FR-7.1–7.6 | `analyze_playlist` and `analyze_video` implemented; unit/quota checks and live FR-4, FR-5 preview, FR-7 playlist/video checks passed; policy review remains | [Issue #9](https://github.com/Tharunqi/Yt_MCP/issues/9); [PR #10](https://github.com/Tharunqi/Yt_MCP/pull/10) merged |
 | Assemble local browser UI | Sid | FR-1–FR-7 tools; NFR-OPS-01 | UI forms and MCP client bridge implemented on branch `siddharth`; browser-to-MCP and Compose image smoke pending | Not created |
 | Build SK-1 video-to-playlist workflow | Team/skill owner TBD | SK-1.1–1.6 | MCP E2E covers summary through confirmed creation and final analysis | Not created |
-| Verify PostgreSQL quota concurrency and decide migrations | Sid/DB owner TBD | NFR-QUOTA-03, TBD-1/2 | Concurrent integration evidence; migration decision | Not created |
+| Verify PostgreSQL quota concurrency and decide migrations | Sid/DB owner TBD | NFR-QUOTA-03, TBD-1/2 | Isolated PostgreSQL reservation/settlement/atomicity/concurrency tests passed locally; CI service configured; migration decision remains open | Not created |
 | Security and policy review | Team | NFR-SEC-01–04, NFR-PRIV-01, SEC-T | Scope/storage/log/retention review recorded | Not created |
 | Complete CI and repository checks | Team | CI-T, TQ-5, TQ-8 | Build, lint, tests, secret scan, skill and Brain checks pass on PR | Not created |
 | Run skill evaluations and stage reviews | Each skill owner | TQ-7, SB-2 | Evaluation results and worked/did-not/change notes recorded | Not created |

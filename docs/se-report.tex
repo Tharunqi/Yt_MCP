@@ -1,0 +1,392 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{167C80}
+\definecolor{pale}{HTML}{EEF4F7}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  pdftitle={YouTube MCP Server - Software Engineering Report},
+  pdfauthor={Team SuperDev}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{YouTube MCP Server}
+\rhead{Software Engineering Report}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{nosep,leftmargin=*}
+\renewcommand{\arraystretch}{1.18}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\statusdone}{Implemented}
+\newcommand{\statusopen}{Open validation}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.2in}
+  {\Large Software Engineering Project Report\par}
+  \vspace{0.25in}
+  {\huge\bfseries YouTube MCP Server\par}
+  \vspace{0.2in}
+  {\Large Team SuperDev\par}
+  \vspace{0.55in}
+  \begin{tabular}{ll}
+    \textbf{Siddharth S} & IMT2024017 \\
+    \textbf{S. Tharun Kumar} & IMT2024010 \\
+    \textbf{S. Viraj Sriker} & IMT2024040 \\
+  \end{tabular}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Repository:} & \href{https://github.com/Tharunqi/Yt_MCP}{github.com/Tharunqi/Yt\_MCP} \\
+    \textbf{Report date:} & 4 December 2026 \\
+    \textbf{Project:} & YouTube Video Intelligence MCP Server \\
+  \end{tabular}
+  \vspace*{0.65in}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{Project Overview}
+
+We built a Python Model Context Protocol (MCP) server that gives an assistant
+bounded access to YouTube discovery, account analysis, metadata summaries, and
+playlist workflows. We use the official YouTube Data API v3. Our server
+validates tool inputs, applies deterministic application-side logic, accounts
+for API quota, and gates playlist writes behind a preview and explicit user
+confirmation. We also added a local browser interface that calls the MCP server
+over Streamable HTTP.
+
+Our repository is \href{https://github.com/Tharunqi/Yt_MCP}{Tharunqi/Yt\_MCP}.
+We prepared this report from our source tree and contributor records as of
+4 December 2026. We have implemented all seven functional areas, but we still
+need product-level acceptance, security and policy review, and deployment
+evidence, as described below.
+
+\section{Score and Functional Requirement Status}
+
+The supplied report template asks us for a score, but neither the template nor
+our repository contains a grading rubric or awarded mark. We therefore cannot
+report a numeric score, and we have not estimated one. The table below records
+our implementation status from the SRS and traceability notes.
+
+\begin{longtable}{p{0.10\textwidth}p{0.20\textwidth}p{0.16\textwidth}p{0.46\textwidth}}
+\toprule
+\textbf{FR} & \textbf{Capability} & \textbf{Owner} & \textbf{Implementation and evidence} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{FR} & \textbf{Capability} & \textbf{Owner} & \textbf{Implementation and evidence} \\
+\midrule
+\endhead
+FR-1 & Similar videos & Siddharth & I implemented video identifier validation, bounded metadata-based queries, candidate collection and filtering, weighted metadata ranking, and match explanations. We have unit and MCP integration coverage. \\
+FR-2 & Similar channels & Siddharth & I implemented channel URL, handle, or ID input; bounded profiles from public metadata and sampled uploads; candidate search and ranking. We have unit and MCP integration coverage. We still need broader representative ranking evaluation. \\
+FR-3 & Personalized recommendations & Viraj & I implemented authorized likes, subscriptions, and selected playlists as a request-scoped profile, bounded candidate retrieval, saved/liked item exclusion, and explained ranking. We have unit and MCP integration coverage. \\
+FR-4 & Engagement analysis & Tharun & I implemented date-bounded and comparison metrics from likes, subscriptions, and selected playlists. We report source/date limitations and do not claim to measure watch time. We have unit coverage and a recorded live read check. \\
+FR-5 & Playlist generation and creation & Tharun & I implemented a constrained preview that preserves candidate order, reports duration and visibility, and requires explicit confirmation before OAuth-backed writes. We have unit coverage and a recorded confirmed-creation check. \\
+FR-6 & Metadata summary & Viraj & I implemented available video metadata with an explicit metadata-only description; we do not claim to summarize spoken content. We have unit coverage. \\
+FR-7 & Playlist/video analysis & Tharun & I implemented bounded, request-scoped duration, category/channel, and item summaries for a playlist or video. We have unit coverage and recorded read-only live checks. \\
+\bottomrule
+\end{longtable}
+
+We have implemented all seven functional areas in the current source tree. We
+have not yet passed acceptance for the complete product workflow: our SK-1
+video-to-playlist scenario, full browser-to-MCP system check, representative
+FR-2 quality evaluation, and release policy review remain open.
+
+\section{Architecture and Key Design Decisions}
+
+\subsection{Architecture}
+
+We separate MCP tool registration, feature logic, API access, quota accounting,
+OAuth, and the optional local UI. We test feature logic with provider fakes;
+our provider adapters own YouTube API request construction and error
+conversion. We deploy locally with Docker Compose, FastMCP over Streamable
+HTTP, and PostgreSQL.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.8cm,
+  box/.style={draw=navy,rounded corners,fill=pale,align=center,
+              minimum width=2.5cm,minimum height=0.8cm,font=\small},
+  ext/.style={draw=teal,rounded corners,fill=white,align=center,
+              minimum width=2.5cm,minimum height=0.8cm,font=\small},
+  arr/.style={-{Stealth[length=2mm]},thick,draw=navy}
+]
+\node[ext] (client) {User / MCP host};
+\node[box,right=of client] (server) {FastMCP server\\tool orchestration};
+\node[box,right=of server] (features) {Feature services\\FR-1 to FR-7};
+\node[ext,right=of features] (youtube) {YouTube Data API v3};
+\node[box,below=of features] (quota) {Quota preflight\\SQLAlchemy ledger};
+\node[ext,right=of quota] (db) {PostgreSQL};
+\node[box,below=of server] (ui) {Loopback browser UI\\MCP client bridge};
+\draw[arr] (client) -- (server);
+\draw[arr] (server) -- (features);
+\draw[arr] (features) -- (youtube);
+\draw[arr] (features) -- (quota);
+\draw[arr] (quota) -- (db);
+\draw[arr] (ui) -- (server);
+\end{tikzpicture}
+\caption{Simplified runtime architecture. We request OAuth for account data and playlist writes.}
+\end{figure}
+
+We serve the browser UI separately and have it communicate through the MCP
+endpoint rather than calling feature functions directly. In Compose, we bind
+host ports to loopback. Our skills guide the assistant's workflow but do not
+replace server-side input validation, quota checks, or confirmation
+enforcement.
+
+\subsection{Design decisions}
+
+\begin{enumerate}
+  \item \textbf{Provider boundary:} We put YouTube API operations behind
+  provider adapters so we can test feature rules without live credentials or
+  network calls (ADR-0001).
+  \item \textbf{Explainable bounded discovery:} We keep FR-1 and FR-2 candidate
+  pools limited and rank using metadata overlap. This keeps our results
+  bounded and our ranking inspectable. In FR-1 we use weighted
+  title, tags, description, and category signals; FR-2 forms channel-level
+  profiles from descriptions and sampled recent uploads (ADR-0002 and ADR-0005).
+  \item \textbf{Shared text scoring:} We extracted normalization, overlap
+  explanation, and Jaccard helpers into
+  \code{src/youtube\_mcp/common/text\_similarity.py}; we keep feature-specific
+  query logic and weights with each feature.
+  \item \textbf{Quota ledger:} We use SQLAlchemy to reserve standard quota
+  units and Search Queries calls before provider work, then settle actual
+  attempted usage. We use PostgreSQL to coordinate concurrent reservations. We deferred
+  schema migrations and create missing tables from metadata (ADR-0003).
+  \item \textbf{Safe writes:} Playlist creation follows a preview and explicit
+  confirmation; we do not require write scopes for read-only operations. Our
+  server checks confirmation and reports partial write outcomes (ADR-0004).
+  \item \textbf{Request-scoped derived data:} We do not persist recommendation
+  profiles or analytics. We label FR-6 output as metadata-based.
+\end{enumerate}
+
+\section{Testing and Quality of AI-Generated Code}
+
+\subsection{Testing approach and results}
+
+We organize our automated suite into several layers:
+\begin{itemize}
+  \item \textbf{Unit tests:} We check isolated validators, ranking, analysis,
+  playlist planning, quota calculations, provider adapters, OAuth, and MCP
+  server behavior, usually with fakes or mocks.
+  \item \textbf{Integration tests:} We exercise feature and MCP-tool wiring
+  with fake providers. We also have opt-in PostgreSQL tests that use a
+  disposable database to check reservation/settlement, atomic rejection across
+  quota buckets, and concurrent reservations.
+  \item \textbf{System tests:} We invoke MCP tools in-process to check the tool
+  surface, health check, FR-4 engagement analysis, and FR-5 preview/refusal/
+  simulated confirmed-write behavior.
+  \item \textbf{Live YouTube tests:} We opt into these only when we intend to
+  consume real API quota and have network credentials. We did not enable them
+  in our latest automated run.
+\end{itemize}
+
+On 4 December 2026, our full automated run with the isolated PostgreSQL suite
+reported \textbf{130 passed and 5 skipped}. All three PostgreSQL cases and all
+four system tests passed. We skipped five opt-in YouTube live tests. We also
+passed Ruff, repository documentation validation, Compose configuration
+parsing, and \code{git diff --check}. Our documentation validator found six
+skills and 37 Brain notes.
+
+Our automated result does not establish that every external workflow is
+complete. We still need evidence from the full SK-1 journey,
+browser-to-MCP container system check, package build in a clean network-enabled
+environment, complete OAuth/security review, and YouTube API policy review. We
+configured CI with a PostgreSQL service, but its run for these new database
+tests was still pending when we wrote this report.
+
+\subsection{Quality of AI-generated code}
+
+We used AI assistance for much of the initial implementation and reduced the
+time we spent on routine coding. We reviewed the generated changes and
+corrected design decisions and feature behavior where needed. We found the
+experience productive, but we did not treat generated code as automatically
+correct: our test runs and CI exposed lint failures, import/format problems,
+and test expectation mismatches. Our shared text-similarity refactor also
+initially failed test collection because of an incorrect type import; we
+corrected it and reran the suite.
+
+We learned to review assumptions at system boundaries: YouTube metadata is
+incomplete and noisy, API data has date limitations, quota estimates must match
+bounded calls, and playlist creation changes a user's account. We use tests,
+CI, design review, and explicit write confirmation to check generated code and
+product behavior.
+
+\section{Agent Skills and Second Brain Usage}
+
+We maintain six workflow/product skills in the repository:
+\begin{itemize}
+  \item We use \code{brain-ingest} to capture project material as linked
+  notes.
+  \item We use \code{brain-refine} to organize notes into contributor PARA
+  folders, improve links, and consolidate overlapping material.
+  \item We use \code{brain-query} to answer questions from the vault and draft
+  artifacts such as requirements and ADRs.
+  \item We use \code{local-check} to run lint, tests, and documentation
+  validation and report passed, skipped, or blocked checks clearly.
+  \item We use \code{youtube-provider-live-check} to guide opt-in provider
+  checks while protecting API keys and quota.
+  \item We use \code{video-to-playlist} to guide the host-side SK-1 workflow
+  from metadata and discovery through preview, confirmation, creation, and
+  analysis.
+\end{itemize}
+
+We organize our Second Brain into contributor folders under \code{brain/sid/},
+\code{brain/tharun/}, and \code{brain/viraj/}, with shared project documents
+under \code{docs/}. We link notes to requirements, decisions, tests, and
+related notes using Obsidian wikilinks. We use contributor indexes as entry
+points and personal logs to record work and stage reviews. We used Brain notes
+to retain implementation decisions and limitations, make handoffs easier, and
+keep each contributor's learning visible. We have deferred the root
+consolidated index until all contributors finish their notes.
+
+We treat skills as workflow guidance, not as replacements for tests or
+server-side controls. We still need to complete an end-to-end evaluation of our
+product skill before release. We submit Brain changes through pull requests,
+and each of us maintains our own notes.
+
+\section{AI-Assisted Development}
+
+We used an AI coding assistant to accelerate implementation, documentation,
+test creation, and repository checks. This let us spend more time on manual
+review and integration than on writing routine scaffolding. We worked
+iteratively: we inspected existing code and requirements, made bounded
+changes, ran checks, reviewed diffs, and updated relevant project notes.
+
+We also corrected AI suggestions when they did not match our intended
+architecture or repository state. Our project history records merge-conflict
+resolution that preserved teammate work, import fixes after Ruff/test failures,
+and our decision to enforce explicit confirmation and quota in the server
+rather than rely on a conversational workflow alone. Some generated changes
+did not pass tests on the first run, so we used test output and developer
+review to decide what to fix.
+
+We found that AI improved our implementation speed but did not remove our need
+to understand the system. We remained responsible for interpreting
+requirements, making privacy and OAuth choices, understanding API semantics,
+resolving conflicts, and deciding whether work was acceptable.
+
+\section{Team Process and Contributions}
+
+We coordinated in person and through WhatsApp. We divided implementation by
+feature ownership and coordinated shared modules and documentation across
+branches. We worked on our own branches, integrated changes through pull
+requests, handled merge conflicts, and used CI feedback to resolve failures.
+We use Second Brain contributor folders and per-member logs to reduce conflicts
+in personal notes while keeping shared requirements and architecture in
+\code{docs/}.
+
+\begin{longtable}{p{0.19\textwidth}p{0.31\textwidth}p{0.40\textwidth}}
+\toprule
+\textbf{Contributor} & \textbf{Assigned / recorded work} & \textbf{Evidence in repository} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Contributor} & \textbf{Assigned / recorded work} & \textbf{Evidence in repository} \\
+\midrule
+\endhead
+I, Siddharth S & I worked on FR-1 similar videos, FR-2 similar channels, the quota ledger, shared text-similarity refactoring, the local browser UI, and related design, testing, and Brain notes. & \code{src/youtube\_mcp/discovery/}, \code{quota/}, \code{common/text\_similarity.py}, \code{ui.py}, my Brain folder, and commits/PRs in Git. \\
+I, S. Tharun Kumar & I worked on FR-4 engagement analysis, FR-5 playlist generation and creation, FR-7 playlist/video analysis, related tests, and my design/review notes. & \code{src/youtube\_mcp/engagement/}, \code{playlists/}, \code{analytics/}, related tests, my Brain folder, Issue \#9 and PR \#10. \\
+I, S. Viraj Sriker & I worked on FR-3 personalized recommendations, FR-6 metadata summary, associated ranking and integration tests, and my Brain notes. & \code{src/youtube\_mcp/recommendations/}, \code{summarization/}, related tests, my Brain folder, PRs \#11 and \#12. \\
+\bottomrule
+\end{longtable}
+
+We use this table to describe assigned and recorded work, not a percentage of
+effort. We did not agree on a contribution-weighting method, so we have not
+assigned individual percentages.
+
+\section{Challenges}
+
+\begin{enumerate}
+  \item \textbf{Keeping the Second Brain current:} We had to determine how to
+  ingest, refine, link, and review notes after implementation changes. Keeping
+  each contributor's notes separate while retaining shared project
+  documentation required clear ownership and links.
+  \item \textbf{Merge conflicts:} Our parallel changes touched shared server,
+  provider, CI, and documentation files. We had to reconcile branches while
+  preserving each other's work; conflicts in Brain files motivated our
+  contributor-folder structure.
+  \item \textbf{YouTube search and metadata quality:} We search a bounded and
+  sometimes noisy candidate set, not a complete catalogue. Our initial FR-2
+  queries returned few candidates or channels that shared a game/topic without
+  matching the desired content format. Lexical metadata overlap cannot reliably
+  distinguish a game reviewer from a gameplay channel when the public metadata
+  does not express that distinction.
+  \item \textbf{Quota and concurrency:} We account for Search calls and
+  ordinary API calls separately. We had to reserve quota before API requests,
+  account for attempted calls, settle on failure, and remain correct when
+  requests overlap. We added PostgreSQL-specific tests because our SQLite unit
+  tests do not prove row-lock behavior.
+  \item \textbf{OAuth and safe writes:} We need different scopes for account
+  reads and playlist writes. We configured OAuth credentials locally and made
+  sure that a playlist mutation follows a reviewable preview and explicit
+  confirmation.
+  \item \textbf{API data limitations and environment issues:} YouTube does not
+  expose a like date in the data we use for FR-4, so we filter by video publish
+  date and explain that limitation. Docker, network, and tool availability
+  also affected some of our local build and runtime checks; we used CI and
+  focused local test environments to close parts of the verification gap.
+\end{enumerate}
+
+\section{Learnings and Individual Reflections}
+
+We distilled the reflections below from our own notes and stage reviews. They
+describe what we learned, not an externally assessed ranking.
+
+\subsection{Siddharth S}
+
+I learned from FR-1 and FR-2 that similarity algorithms should be bounded and
+explainable. I need to start channel similarity from a channel profile, and I
+have to remember that text overlap is only as useful as the metadata and
+candidate queries that feed it. My checks with real examples exposed
+query-construction problems that unit tests alone would not reveal. I reduced
+duplication by extracting shared tokenization and overlap logic while keeping
+feature-specific weights and query rules independent. The quota-ledger work
+also taught me to verify concurrency assumptions against PostgreSQL. I now
+record what passed, what remains unknown, and the next concrete check instead
+of treating implementation as release acceptance.
+
+\subsection{S. Tharun Kumar}
+
+I learned from FR-4, FR-5, and FR-7 that API semantics shape product behavior.
+Because YouTube does not provide a like's creation date, I have to state the
+date proxy my analysis uses. I also need explicit counting rules for repeated
+playlist positions and missing durations. In playlist generation, I found that
+preserving YouTube's relevance order and allowing exact duration fits make the
+planner predictable. I require a preview and explicit confirmation because a
+playlist write changes the user's account. I use bounded reads, visible
+missing-data reporting, and live checks alongside unit tests.
+
+\subsection{S. Viraj Sriker}
+
+I learned from FR-3 and FR-6 that I need deterministic behavior when candidate
+data arrives from overlapping sources. I made duplicate selection prefer the
+best representation, and I added handling for sparse metadata and empty pools
+to make recommendations more stable. I also learned that quota estimates must
+match actual caps, including failed channel lookup attempts, or preflight can
+mislead users. When local Python tooling was unavailable, I recorded that
+limitation and relied on CI evidence instead of claiming that unrun checks had
+passed.
+
+\end{document}

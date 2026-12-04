@@ -7,6 +7,8 @@ Sid's contributor notes use their own PARA folders to keep updates separate from
 - [[brain/sid/projects/youtube-mcp-discovery]] — Sid's FR-1 and FR-2 discovery implementation and verification.
 - [[brain/sid/projects/ai-session-2026-11-27-sdlc-deliverables]] — SDLC deliverables and this stage review.
 - [[brain/sid/projects/stage-2-review]] — review of design artifacts, skill workflows, and local verification.
+- [[brain/sid/projects/stage-3-review]] — review of feature delivery, test coverage, and outstanding system checks.
+- [[brain/sid/projects/stage-3-review]] — review of feature delivery, test coverage, and outstanding system checks.
 
 ## Areas
 

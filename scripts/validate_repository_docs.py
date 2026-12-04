@@ -24,6 +24,23 @@ REQUIRED_BRAIN_PATHS = (
     Path("brain/sid/resources"),
     Path("brain/sid/archive"),
     Path("brain/sid/projects/stage-2-review.md"),
+    Path("brain/sid/projects/stage-3-review.md"),
+)
+REQUIRED_DOCS = (
+    Path("docs/testing.md"),
+    Path("docs/defects.md"),
+    Path("docs/traceability.md"),
+)
+REQUIRED_TESTS = (
+    Path("tests/unit"),
+    Path("tests/integration"),
+    Path("tests/system/test_mcp_system.py"),
+    Path("tests/integration/test_quota_ledger_postgres.py"),
+    Path("tests/unit/test_youtube_auth.py"),
+    Path("tests/unit/playlists/test_playlist_server.py"),
+    Path("tests/unit/discovery/test_similar_videos.py"),
+    Path("tests/unit/discovery/test_similar_channels.py"),
+    Path("tests/integration/test_discovery_mcp.py"),
 )
 
 
@@ -200,6 +217,10 @@ def validate_required_artifacts(errors: list[str]) -> None:
         if not path.exists():
             errors.append(f"{relative}: required contributor Brain artifact is missing")
 
+    for relative in (*REQUIRED_DOCS, *REQUIRED_TESTS):
+        if not (ROOT / relative).exists():
+            errors.append(f"{relative}: required documentation or test artifact is missing")
+
     design_files = (
         ROOT / "docs" / "architecture" / "architecture.md",
         ROOT / "brain" / "sid" / "resources" / "youtube-mcp-uml.md",
@@ -216,6 +237,23 @@ def validate_required_artifacts(errors: list[str]) -> None:
         if "erDiagram" not in content or "QUOTA_RESERVATION" not in content:
             errors.append(
                 "docs/architecture/architecture.md: missing quota-ledger ER diagram"
+            )
+
+
+def validate_defect_regression_links(errors: list[str]) -> None:
+    """Require defect-log test references to point to real tests and cases."""
+    path = ROOT / "docs" / "defects.md"
+    if not path.is_file():
+        return
+    test_refs = re.findall(r"`(tests/[^`]+\.py(?:::[^`]+)?)`", path.read_text(encoding="utf-8"))
+    for reference in test_refs:
+        test_path, separator, test_name = reference.partition("::")
+        source = ROOT / test_path
+        if not source.is_file():
+            errors.append(f"docs/defects.md: regression test file {test_path} does not exist")
+        elif separator and test_name not in source.read_text(encoding="utf-8"):
+            errors.append(
+                f"docs/defects.md: regression test {test_name} is not in {test_path}"
             )
 
 
@@ -287,6 +325,7 @@ def main() -> int:
 
     validate_brain_notes(errors)
     validate_required_artifacts(errors)
+    validate_defect_regression_links(errors)
     validate_skill_workflows(errors)
     validate_adr_brain_citations(errors)
     research_notes = list((BRAIN_DIR / "sid" / "resources").glob("research-*.md"))

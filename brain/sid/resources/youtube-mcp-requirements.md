@@ -23,7 +23,7 @@ Resolve a channel URL, handle, or ID; fetch public channel metadata and a bounde
 
 The SRS describes quota as one daily-unit budget, but the current official [YouTube Data API quota calculator](https://developers.google.com/youtube/data/determine_quota_cost?hl=en) places `search.list` in a separate Search Queries bucket: each call costs one unit in that bucket, with a default 100 calls per day. `videos.list` costs one unit in the standard bucket. FR-1 preflight estimates both standard units and search calls. The SQLAlchemy ledger in `src/youtube_mcp/quota/ledger.py` reserves both buckets atomically, tracks actual attempted calls, and settles each reservation. Defaults are configurable with `YOUTUBE_DEFAULT_QUOTA_DAILY_LIMIT` and `YOUTUBE_SEARCH_QUOTA_DAILY_LIMIT`; the ledger uses a Pacific-time quota date. PostgreSQL row locking is intended to coordinate concurrent app instances.
 
-Migrations are deferred by the current project decision. `Base.metadata.create_all` creates missing tables at startup but is not a schema-upgrade mechanism. Automated tests currently exercise the ledger with SQLite; PostgreSQL concurrency has not yet been verified.
+Migrations are deferred by the current project decision. `Base.metadata.create_all` creates missing tables at startup but is not a schema-upgrade mechanism. SQLite unit tests cover the ledger, and the opt-in PostgreSQL integration suite now passes reserve/settle, atomic rejection, and concurrency cases against the isolated test database. CI runs this suite with its own PostgreSQL service; broader deployment/load verification remains.
 
 ## Current stage reference
 

@@ -38,7 +38,10 @@ youtube_mcp = ["ui.html"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-v"
-markers = ["live: makes opt-in requests to the YouTube Data API"]
+markers = [
+    "live: makes opt-in requests to the YouTube Data API",
+    "postgres: requires the isolated local PostgreSQL test database",
+]
 
 [tool.ruff]
 line-length = 100
