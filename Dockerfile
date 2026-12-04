@@ -26,6 +26,6 @@ RUN useradd --create-home appuser \
 
 USER appuser
 
-EXPOSE 8000 8080
+EXPOSE 8000 8080 8081
 
 CMD ["python", "-m", "youtube_mcp.server"]

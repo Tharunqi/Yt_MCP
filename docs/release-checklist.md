@@ -7,6 +7,8 @@ reviewed PR. Do not create a release tag before the team approves the release.
 
 - [ ] Use a clean test account/data set; do not show keys, tokens, or private
   account data.
+- [ ] Demonstrate the local UI through its loopback-only port and verify it
+  connects to the MCP server, not directly to feature functions.
 - [ ] Demonstrate read-only health and discovery calls.
 - [ ] Demonstrate FR-3/FR-4 authorization and data-source explanations where
   applicable.
@@ -35,7 +37,7 @@ reviewed PR. Do not create a release tag before the team approves the release.
 
 ## Current release status
 
-**Not ready.** FR-3, FR-6, FR-7, and a complete SK-1 E2E remain incomplete.
-FR-2 is implemented, but its ranking quality still needs evaluation. The latest
-live test attempt was network-blocked; production/deployment decisions and team
-review are outstanding.
+**Not ready.** Implementations for FR-1 through FR-7 are present, but complete
+SK-1 end-to-end acceptance, local UI smoke evidence, PostgreSQL concurrency,
+policy review, production/deployment decisions, and team review remain open.
+FR-2 ranking quality still needs evaluation against representative channels.

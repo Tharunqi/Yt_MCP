@@ -15,19 +15,19 @@ missing feature is available.
 
 1. Ask for the source video and playlist topic, total duration, maximum video
    length, language, title, and visibility when not already provided.
-2. If the metadata-summary tool for FR-6 is available, retrieve the title,
+2. If the `summarize_video_metadata` tool for FR-6 is available, retrieve the title,
    channel, description, category, publication date, and duration. Label it
    **metadata-based**; never present it as a spoken-content summary. If FR-6 is
    unavailable, explain that the complete workflow cannot proceed and stop.
-3. Call FR-1 similar-video discovery with the source video. Explain candidate
+3. Call `find_similar_videos` for FR-1 with the source video. Explain candidate
    links and ranking reasons, including that results come from a bounded pool.
-4. Call the FR-5 playlist preview with the user constraints. Present the exact
+4. Call `preview_playlist` for FR-5 with the user constraints. Present the exact
    title, ordered items, links, durations, selection reasons, total duration,
    and visibility. Ask the user to confirm those exact details.
 5. If the user declines or has not confirmed, do not call any write tool. If the
-   user explicitly confirms the preview, call the server's confirmed-write
-   operation. Report complete, partial, or failed results accurately.
-6. If the FR-7 playlist-analysis tool is available after creation, report total
+   user explicitly confirms the preview, call `create_playlist_from_preview`.
+   Report complete, partial, or failed results accurately.
+6. If `analyze_playlist` for FR-7 is available after creation, report total
    duration, duration distribution, channel/category counts, and item-level
    metadata summaries. Label these as descriptive metadata-based results.
 
@@ -38,7 +38,8 @@ private user data in notes or output.
 
 ## Current availability
 
-The current server exposes FR-1, FR-4, and FR-5 tools, but does not yet expose
-the FR-6 metadata-summary or FR-7 analysis tools. Therefore the full SK-1 flow
-is currently blocked at steps 2 and 6. See [[brain/sid/log]] and
+The current server exposes the FR-1, FR-4, FR-5, FR-6, and FR-7 tools required
+by this workflow. This skill is not itself evidence that the complete SK-1
+sequence has passed end to end; consult the current evaluation and run log
+before claiming completion. See [[brain/sid/log]] and
 [[brain/sid/resources/youtube-mcp-requirements]].

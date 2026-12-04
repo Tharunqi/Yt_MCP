@@ -7,6 +7,19 @@ and [traceability matrix](../traceability.md) for project status.
 
 Endpoint in the local Compose setup: `http://localhost:8000/mcp`.
 
+## Local browser interface
+
+Run `docker compose up --build -d`, then open `http://localhost:8081`. The
+interface calls the tools below through the MCP Streamable HTTP endpoint; it
+does not call feature functions directly. The page groups discovery, account
+recommendations, engagement analysis, playlist preview/creation, and metadata
+analysis into forms. OAuth-only operations still require the local Google
+credentials and scopes described in the [README](../../README.md).
+
+Both host ports bind to loopback. The UI sends playlist creation only after a
+valid preview exists and the user checks the confirmation control. The server
+still validates the preview ID and confirmation before writing.
+
 | Tool | Inputs | Behavior / side effects |
 |---|---|---|
 | `health_check` | None | Returns a simple server-running message. |
@@ -24,7 +37,7 @@ Endpoint in the local Compose setup: `http://localhost:8000/mcp`.
 obtain confirmation for its title, items, and visibility. A boolean supplied by
 an untrusted model without an actual user confirmation is not valid consent.
 
-## Planned MCP capabilities
+## Workflow status
 
 FR-3 recommendations are available through `recommend_videos`, and FR-7
 playlist/video analysis is available through `analyze_playlist` and

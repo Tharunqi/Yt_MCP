@@ -21,8 +21,8 @@ Distilled from Sid's Second Brain requirements supplied on 2026-11-25. This note
 
 ## Workflow guides
 
-- [[skills/brain-ingest/SKILL|brain-ingest]] captures new source material and produces a concise, traceable summary.
-- [[skills/brain-refine/SKILL|brain-refine]] moves material into PARA, merges duplicates, and repairs links.
-- [[skills/brain-query/SKILL|brain-query]] answers questions and drafts artifacts from distilled notes, with links back to evidence.
+- [[skills/brain/brain-ingest/SKILL|brain-ingest]] captures new source material and produces a concise, traceable summary.
+- [[skills/brain/brain-refine/SKILL|brain-refine]] moves material into PARA, merges duplicates, and repairs links.
+- [[skills/brain/brain-query/SKILL|brain-query]] answers questions and drafts artifacts from distilled notes, with links back to evidence.
 
-The workflow guides live under `skills/brain-*`. Each one cites this distilled conventions note, as required by SB-3. The FR-1 implementation is documented as the third commit stage. Do not add a commit hash to that entry because the log is included in the commit itself. Never invent commit IDs.
+The workflow guides live under `skills/brain/`; compatibility symlinks at the previous `skills/brain-*` paths keep existing links working. Each canonical skill cites this distilled conventions note, as required by SB-3. The FR-1 implementation is documented as the third commit stage. Do not add a commit hash to that entry because the log is included in the commit itself. Never invent commit IDs.

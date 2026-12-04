@@ -10,6 +10,21 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
 BRAIN_DIR = ROOT / "brain"
 WIKILINK = re.compile(r"\[\[([^\]]+)\]\]")
+REQUIRED_SKILLS = (
+    Path("skills/brain/brain-refine/SKILL.md"),
+    Path("skills/brain/brain-query/SKILL.md"),
+    Path("skills/local-check/SKILL.md"),
+)
+REQUIRED_BRAIN_PATHS = (
+    Path("brain/sid/index.md"),
+    Path("brain/sid/log.md"),
+    Path("brain/sid/inbox"),
+    Path("brain/sid/projects"),
+    Path("brain/sid/areas"),
+    Path("brain/sid/resources"),
+    Path("brain/sid/archive"),
+    Path("brain/sid/projects/stage-2-review.md"),
+)
 
 
 def markdown_files(directory: Path) -> list[Path]:
@@ -153,10 +168,105 @@ def validate_skill_brain_citations(skill_paths: list[Path], errors: list[str]) -
             errors.append(f"{path.relative_to(ROOT)}: must cite a distilled Brain note")
 
 
+def validate_adr_brain_citations(errors: list[str]) -> None:
+    """Require every ADR to cite at least one resolvable Brain note."""
+    brain_notes = markdown_files(BRAIN_DIR)
+    adr_paths = sorted((ROOT / "docs" / "adr").glob("*.md"))
+    if not adr_paths:
+        errors.append("docs/adr/: no Architecture Decision Records found")
+    for path in adr_paths:
+        citations = []
+        for raw_target in WIKILINK.findall(path.read_text(encoding="utf-8")):
+            target, _ = link_target(raw_target)
+            if target.startswith("brain/"):
+                resolved = resolve_link(target, brain_notes)
+                if resolved is not None:
+                    citations.append(resolved)
+        if not citations:
+            errors.append(f"{path.relative_to(ROOT)}: must cite a distilled Brain note")
+
+
+def validate_required_artifacts(errors: list[str]) -> None:
+    """Check the requested design, skill, and contributor-vault locations."""
+    for relative in REQUIRED_SKILLS:
+        path = ROOT / relative
+        if not path.is_file():
+            errors.append(f"{relative}: required skill is missing")
+        elif path.is_symlink():
+            errors.append(f"{relative}: canonical skill must be a regular file")
+
+    for relative in REQUIRED_BRAIN_PATHS:
+        path = ROOT / relative
+        if not path.exists():
+            errors.append(f"{relative}: required contributor Brain artifact is missing")
+
+    design_files = (
+        ROOT / "docs" / "architecture" / "architecture.md",
+        ROOT / "brain" / "sid" / "resources" / "youtube-mcp-uml.md",
+        ROOT / "brain" / "sid" / "resources" / "youtube-mcp-data-flow.md",
+        ROOT / "brain" / "sid" / "resources" / "youtube-mcp-use-cases.md",
+    )
+    for path in design_files:
+        if not path.is_file():
+            errors.append(f"{path.relative_to(ROOT)}: required design/diagram file is missing")
+
+    architecture = ROOT / "docs" / "architecture" / "architecture.md"
+    if architecture.is_file():
+        content = architecture.read_text(encoding="utf-8")
+        if "erDiagram" not in content or "QUOTA_RESERVATION" not in content:
+            errors.append(
+                "docs/architecture/architecture.md: missing quota-ledger ER diagram"
+            )
+
+
+def validate_skill_workflows(errors: list[str]) -> None:
+    """Guard key workflow instructions against accidental removal or staleness."""
+    contracts = {
+        Path("skills/brain/brain-refine/SKILL.md"): (
+            "inbox/", "projects/", "areas/", "resources/", "archive/",
+            "index.md", "log.md", "wikilinks", "secrets",
+        ),
+        Path("skills/brain/brain-query/SKILL.md"): (
+            "index.md", "wikilinks", "issue/pr", "distilled note", "para folder",
+        ),
+        Path("skills/local-check/SKILL.md"): (
+            "python -m build", "ruff check src tests scripts",
+            "pytest -p no:cacheprovider tests", "docker compose up --build -d",
+            "find_similar_videos", "find_similar_channels",
+            "do not call `create_playlist_from_preview`",
+        ),
+    }
+    for relative, required_terms in contracts.items():
+        path = ROOT / relative
+        if not path.is_file():
+            continue
+        content = path.read_text(encoding="utf-8").casefold()
+        missing = [term for term in required_terms if term.casefold() not in content]
+        if missing:
+            errors.append(f"{relative}: missing workflow requirements: {', '.join(missing)}")
+
+    playlist_skill = ROOT / "skills" / "video-to-playlist" / "SKILL.md"
+    if playlist_skill.is_file():
+        content = playlist_skill.read_text(encoding="utf-8").casefold()
+        server = (ROOT / "src" / "youtube_mcp" / "server.py").read_text(encoding="utf-8")
+        for tool_name in (
+            "summarize_video_metadata", "find_similar_videos", "preview_playlist",
+            "create_playlist_from_preview", "analyze_playlist",
+        ):
+            if tool_name in server and tool_name not in content:
+                errors.append(
+                    f"{playlist_skill.relative_to(ROOT)}: does not describe current tool "
+                    f"{tool_name}"
+                )
+
+
 def main() -> int:
     """Run skill and Brain validation and return a CI-friendly exit status."""
     errors: list[str] = []
-    skill_paths = sorted(SKILLS_DIR.rglob("SKILL.md"))
+    # Legacy entry points are symlinks to the canonical skills under skills/brain/.
+    skill_paths = sorted(
+        path for path in SKILLS_DIR.rglob("SKILL.md") if not path.is_symlink()
+    )
     misplaced_markdown = [
         path for path in markdown_files(SKILLS_DIR) if path.name != "SKILL.md"
     ]
@@ -176,6 +286,9 @@ def main() -> int:
             names.add(name)
 
     validate_brain_notes(errors)
+    validate_required_artifacts(errors)
+    validate_skill_workflows(errors)
+    validate_adr_brain_citations(errors)
     research_notes = list((BRAIN_DIR / "sid" / "resources").glob("research-*.md"))
     if len(research_notes) < 10:
         errors.append(

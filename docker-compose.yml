@@ -27,6 +27,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-mcp-ui
+    command: ["python", "-m", "youtube_mcp.ui"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      UI_HOST: 0.0.0.0
+      UI_PORT: 8081
+      MCP_SERVER_URL: http://app:8000/mcp
+    depends_on:
+      app:
+        condition: service_started
+    restart: unless-stopped
+
   db:
     image: postgres:17
     container_name: youtube-mcp-db
