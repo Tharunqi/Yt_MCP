@@ -6,6 +6,7 @@ Sid's contributor notes use their own PARA folders to keep updates separate from
 
 - [[brain/sid/projects/youtube-mcp-discovery]] — Sid's FR-1 and FR-2 discovery implementation and verification.
 - [[brain/sid/projects/ai-session-2026-11-27-sdlc-deliverables]] — SDLC deliverables and this stage review.
+- [[brain/sid/projects/stage-2-review]] — review of design artifacts, skill workflows, and local verification.
 
 ## Areas
 
@@ -40,9 +41,9 @@ Sid's contributor notes use their own PARA folders to keep updates separate from
 
 ## Workflow skills
 
-- [[skills/brain-ingest/SKILL|brain-ingest]]
-- [[skills/brain-refine/SKILL|brain-refine]]
-- [[skills/brain-query/SKILL|brain-query]]
+- [[skills/brain/brain-ingest/SKILL|brain-ingest]]
+- [[skills/brain/brain-refine/SKILL|brain-refine]]
+- [[skills/brain/brain-query/SKILL|brain-query]]
 - [[skills/local-check/SKILL|local-check]]
 - [[skills/youtube-provider-live-check/SKILL|YouTube provider live check]]
 - [[skills/video-to-playlist/SKILL|video-to-playlist]]

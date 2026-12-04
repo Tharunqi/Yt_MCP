@@ -37,6 +37,23 @@ The later verification also confirmed `docker compose config --quiet` and
 documentation validator passed again. The exact package build and secret scan
 remain CI checks and have not yet completed in this local environment.
 
+## Repository and skill audit — 2026-12-04
+
+- Ruff: passed.
+- Automated suite: 119 passed, 5 opt-in live tests skipped. Five repository
+  documentation/skill regression tests are now part of the unit suite.
+- Skill/Brain/ADR validator: passed (6 canonical skills, 36 Brain notes); the
+  validator checks required workflow paths, ADR distilled-note citations,
+  design artifacts, and the quota-ledger ER model.
+- Compose configuration: passed. Docker service/UI smoke: blocked because the
+  local Docker daemon is unavailable.
+- Package build: blocked because the isolated build could not resolve PyPI; a
+  no-isolation attempt confirmed `setuptools` is missing from the virtualenv.
+- Live YouTube tests: skipped; they were not opted into and consume API quota.
+- Local Gitleaks scan: unavailable because the CLI is not installed; CI retains
+  the Gitleaks action.
+- `git diff --check`: passed after the final tracked-file updates.
+
 See [local-check](../../skills/local-check/SKILL.md),
 [provider live check](../../skills/youtube-provider-live-check/SKILL.md), and
 [skill evaluation records](skill-evaluations.md).

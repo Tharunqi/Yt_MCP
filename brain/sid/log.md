@@ -64,7 +64,9 @@ AI session summary: [[brain/sid/projects/ai-session-2026-11-27-sdlc-deliverables
 
 Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/youtube-mcp-uml]], [[brain/sid/resources/youtube-mcp-data-flow]], [[brain/sid/resources/youtube-mcp-use-cases]], [[brain/sid/resources/youtube-mcp-requirements#FR-1|FR-1]], [[brain/sid/resources/youtube-mcp-requirements#FR-2|FR-2]].
 
-## 2026-11-29 — Commit 6: assemble MCP UI (pending)
+## 2026-11-30 — Commit 6: assemble MCP UI
+
+**Commit:** `804095f` — `feat: add local browser UI`.
 
 **Goal:** Sync the contributor branch with the latest `main`, expose the integrated MCP tools through a local browser UI, and keep playlist writes behind the existing review-and-confirm safeguards.
 
@@ -77,5 +79,27 @@ Related: [[brain/sid/projects/youtube-mcp-discovery]], [[brain/sid/resources/you
 OAuth follow-up: updated the README and UI with the expected private credential path and consent command. No credential values or contents were copied into the Brain.
 
 **Change for next stage:** Start Docker Desktop, build and run the Compose stack, verify the UI can call MCP tools, and walk the OAuth and confirmed playlist paths before submitting the changes through a PR.
+
+## 2026-11-30 — Commit 7: fix UI lint
+
+**Commit:** `fab5428` — `fix: resolve Ruff line length errors in UI`.
+
+**Worked:** Split the long Content-Security-Policy value and gateway error message across lines without changing behavior. Ruff and `git diff --check` passed.
+
+**Did not work:** No issue or PR ID was supplied for this fix.
+
+**Change for next stage:** Keep CI lint checks green and include all UI smoke paths in local verification.
+
+## 2026-12-04 — Pending worktree audit (not committed)
+
+**Scope:** Organize the requested Brain workflow skill paths, add automated skill/documentation regression checks, reconcile the playlist workflow with the current MCP tools, and review Stage 2 artifacts.
+
+**Worked:** Added canonical Brain skill paths with compatibility links, a Stage 2 review note, and regression checks for skill locations, workflow requirements, ADR citations, and the quota-ledger ER diagram. Final verification reported Ruff passed, 119 tests passed, five opt-in live tests skipped, repository documentation validation passed for six skills and 36 Brain notes, Compose configuration passed, and `git diff --check` passed.
+
+**Did not work:** Package build setup was blocked when PyPI DNS resolution failed while installing isolated build requirements; a no-isolation retry confirmed `setuptools` is also absent from the virtualenv. Docker service checks were blocked because Docker Desktop is not running. Gitleaks is not installed locally, and no live API requests were made.
+
+**Change next:** Re-run the complete automated suite after these pending changes; complete package build and Docker/UI checks in an environment with network and Docker available. Do not treat the pending worktree audit as a commit.
+
+Related: [[brain/sid/projects/stage-2-review]], [[brain/sid/index]], [[docs/testing/skill-evaluations]].
 
 Related: [[brain/sid/projects/youtube-mcp-discovery]], [[docs/architecture/architecture]], [[docs/api/mcp-tools]], [[docs/testing/test-plan]], [[docs/release-checklist]].

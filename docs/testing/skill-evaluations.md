@@ -29,6 +29,18 @@ Re-run applicable skill scenarios on the candidate branch, attach test output or
 manual evidence, record result and evaluator, and link the PR. No historical
 results or PR IDs are fabricated here.
 
+## 2026-12-04 Sid workflow and repository audit
+
+| Skill/check | Scenario and evidence | Result | Remaining |
+|---|---|---|---|
+| `brain-refine` | Reviewed Sid's inbox and PARA inventory, checked link conventions, moved the three Brain workflow skills to their requested canonical category, retained compatibility links, and added a Stage 2 review. Repository validation checks all Brain wikilinks. | Pass for this bounded organization/link-refinement scenario. | Duplicate-note merging was not needed or exercised. Other contributors' notes were not changed. |
+| `brain-query` | Followed Sid's index and distilled notes to locate the architecture, UML/data-flow/use-case diagrams, quota ER model, and Stage 2 review. Cross-checked current MCP tool registration and corrected the stale `video-to-playlist` availability section. | Pass for this bounded artifact/status query. | A full requirements-to-PR trace and separate formal ADR drafting scenario remain future evaluations. |
+| `local-check` | Ruff passed; automated suite passed (119 passed, 5 opt-in live tests skipped); repository validator passed (6 skills, 36 Brain notes); `docker compose config --quiet` and `git diff --check` passed. Isolated package build was blocked by unavailable PyPI DNS; no-isolation build confirmed `setuptools` absent. Docker service smoke was blocked because the daemon is unavailable. Gitleaks is not installed locally. Live API tests were not opted into. | Partial; local code and documentation checks pass, build and container checks blocked, live checks skipped by design. | Run package build and UI/MCP smoke where build dependencies and Docker are available. Run live checks only when API quota use is intended; secret scanning remains a CI check. |
+| Skill/ADR regression checks | Added `tests/unit/test_repository_docs.py` and CI validator coverage for required skill paths and workflow steps, ADR-to-Brain citations, Sid's Stage 2 note, design files, and quota ER diagram. Full suite passed with these tests included. | Pass. | Continue updating these checks when skill or architecture locations change. |
+
+This evaluation is for the current local worktree. The new Brain and skill
+changes are pending review and have not been committed or submitted in a PR.
+
 
 ## 2026-11-28 Tharun final checks
 
